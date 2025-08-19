@@ -25,10 +25,14 @@ screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 # screen = pygame.display.set_mode(event.w, event.h, pygame.RESIZABLE)
 
 # Load background image (make sure the path is correct)
-
 background_image_path = os.path.abspath(
     os.path.join(
-        os.getcwd(), "..", "game", "assets", "images", "main_menu_background.png"
+        os.getcwd(),
+        "..",
+        "MathNav",
+        "assets",
+        "images",
+        "main_menu_background.png",
     )
 )
 print("path:")
