@@ -35,11 +35,36 @@ class UIelement:
 
 
 class Button(UIelement):
-    def set_text(self, text, font, color):
-        text = font.render(text, True, color)
-        text_width, text_height = text.get_size()
+    def __init__(
+        self,
+        screen,
+        pos_x_prop,
+        pos_y_prop,
+        width_prop,
+        height_prop,
+        border_radius_prop,
+        text,
+        text_font,
+        text_color,
+    ):
+        super().__init__(
+            screen,
+            pos_x_prop,
+            pos_y_prop,
+            width_prop,
+            height_prop,
+            border_radius_prop,
+        )
+
+        self.text = text
+        self.text_font = text_font
+        self.text_color = text_color
+
+    def display_text(self):
+        rendered_text = self.text_font.render(self.text, True, self.text_color)
+        text_width, text_height = rendered_text.get_size()
         self.screen.blit(
-            text,
+            rendered_text,
             (
                 int(self.pos_x) + int((self.width - text_width) / 2),
                 int(self.pos_y) + int((self.height - text_height) / 2),
@@ -47,6 +72,11 @@ class Button(UIelement):
         )
 
 
-class LevelThumbnail(UIelement):
+def __init__(self, id, name, Add, Emails):
+    super().__init__(id, name, Add)
+    self.Emails = Emails
+
+
+class LevelThumbnail(Button):
     def ciao(self):
         pass

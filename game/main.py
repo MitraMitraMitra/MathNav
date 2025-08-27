@@ -1,4 +1,4 @@
-# from screeninfo import get_monitors
+from screeninfo import get_monitors
 from PIL import Image, ImageDraw
 
 # import latexify
@@ -9,7 +9,7 @@ import os
 from pygame import *
 import pygame
 import sys
-
+import stage_one
 
 # Simple pygame program
 
@@ -57,6 +57,7 @@ dark_blue = (0, 0, 255)
 
 # defining a font
 small_font = pygame.font.SysFont("Roboto", 30)
+level_thumbnail_font = pygame.font.SysFont("Roboto", 60)
 # small_font = pygame.font.SysFont("Courier New", 30)
 # small_font = pygame.font.Font("Data70.ttf", 45)
 
@@ -66,34 +67,44 @@ text_color = (0, 0, 0)
 
 
 # background levels button
-backgroundLevelsButton = ui.Button(screen, 0.395, 0.415, 0.16, 0.12, 0.1)
+backgroundLevelsButton = ui.UIelement(screen, 0.395, 0.415, 0.16, 0.12, 0.1)
 
 # levels button
-levels_button = ui.Button(screen, 0.4, 0.425, 0.15, 0.1, 0.1)
+levels_button = ui.Button(
+    screen, 0.4, 0.425, 0.15, 0.1, 0.1, "PLAY", small_font, text_color
+)
 
 # background quit button
-backgroundQuitButton = ui.Button(screen, 0.395, 0.565, 0.16, 0.12, 0.1)
+backgroundQuitButton = ui.UIelement(screen, 0.395, 0.565, 0.16, 0.12, 0.1)
 
 # quit button
-quitButton = ui.Button(screen, 0.4, 0.575, 0.15, 0.1, 0.1)
+quitButton = ui.Button(
+    screen, 0.4, 0.575, 0.15, 0.1, 0.1, "QUIT", small_font, text_color
+)
 
 # background level linear
-backgroundLevelLinear = ui.LevelThumbnail(screen, 0.04, 0.039, 0.32, 0.325, 0.1)
+backgroundLevelLinear = ui.UIelement(screen, 0.04, 0.039, 0.32, 0.325, 0.1)
 
 # level linear
-LevelLinear = ui.LevelThumbnail(screen, 0.05, 0.05, 0.3, 0.3, 0.1)
+LevelLinear = ui.LevelThumbnail(
+    screen, 0.05, 0.05, 0.3, 0.3, 0.1, "LINEAR", level_thumbnail_font, dark_blue
+)
 
 # background back button
-backgroundBackButton = ui.Button(screen, 0.395, 0.565, 0.16, 0.12, 0.1)
+backgroundBackButton = ui.UIelement(screen, 0.395, 0.565, 0.16, 0.12, 0.1)
 
 # quit button
-backButton = ui.Button(screen, 0.4, 0.575, 0.15, 0.1, 0.1)
+backButton = ui.Button(
+    screen, 0.4, 0.575, 0.15, 0.1, 0.1, "BACK", small_font, text_color
+)
 
 # menu button
-MenuButton = ui.Button(screen, 0, 0.95, 0.1, 0.95, 0.1)
+MenuButton = ui.Button(screen, 0, 0.95, 0.1, 0.95, 0.1, "MENU", small_font, text_color)
 
 # location
 location = "MENU"
+
+level_image = None
 
 # Run until the user asks to quit
 running = True
@@ -111,11 +122,11 @@ while running:
 
         # backgroundLevelsButton.set_color(light_blue)
         levels_button.set_color(colorDark)
-        levels_button.set_text("LEVELS", small_font, text_color)
+        levels_button.display_text()
 
         # backgroundQuitButton.set_color(light_blue)
         quitButton.set_color(colorDark)
-        quitButton.set_text("QUIT", small_font, text_color)
+        quitButton.display_text()
 
         # checking for events
         for event in pygame.event.get():
@@ -148,12 +159,12 @@ while running:
         if levels_button.has_mouse_on_it(mouse[0], mouse[1]):
             backgroundLevelsButton.set_color(dark_blue)
             levels_button.set_color(colorLight)
-            levels_button.set_text("LEVELS", small_font, text_color)
+            levels_button.display_text()
 
         if quitButton.has_mouse_on_it(mouse[0], mouse[1]):
             backgroundQuitButton.set_color(dark_blue)
             quitButton.set_color(colorLight)
-            quitButton.set_text("QUIT", small_font, text_color)
+            quitButton.display_text()
 
         # Flip the display
         # pygame.display.flip()
@@ -165,13 +176,13 @@ while running:
 
         # backgroundBackButton.set_color(light_blue)
         # backButton.set_color(colorDark)
-        # backButton.set_text("quit", small_font, text_color)
+        backButton.display_text()
 
         # Draw a solid blue circle in the center
         # pygame.draw.circle(screen, (0, 0, 255), (250, 550), 75)
 
         backButton.set_color(colorDark)
-        backButton.set_text("BACK", small_font, text_color)
+        backButton.display_text()
 
         # backgroundLevelLinear.set_color((0, 0, 255))
         LevelLinear.set_color((255, 255, 255))
@@ -183,13 +194,13 @@ while running:
         if backButton.has_mouse_on_it(mouse[0], mouse[1]):
             backgroundBackButton.set_color(dark_blue)
             backButton.set_color(colorDark)
-            backButton.set_text("BACK", small_font, text_color)
+            backButton.display_text()
 
         if LevelLinear.has_mouse_on_it(mouse[0], mouse[1]):
             backgroundLevelLinear.set_color((0, 0, 255))
             LevelLinear.set_color((255, 255, 255))
             # backButton.set_color(colorDark)
-            # backButton.set_text("BACK", small_font, text_color)
+            LevelLinear.display_text()
 
         # checking for events
         for event in pygame.event.get():
@@ -200,9 +211,12 @@ while running:
                 if backButton.has_mouse_on_it(mouse[0], mouse[1]):
                     location = "MENU"
 
+                if LevelLinear.has_mouse_on_it(mouse[0], mouse[1]):
+                    location = "GAME"
+
         pygame.display.update()
 
-    elif location == "GAME":
+    elif location == "GAME1":
         # Fill the background with white
         screen.fill((255, 255, 255))
 
@@ -233,7 +247,6 @@ while running:
                 buttonMenuY + int(buttonMenuH / 2) - 30,
             ),
         )
-
         # Did the user click the window close button?
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONUP:
@@ -242,9 +255,58 @@ while running:
                     location = "MENU"
 
                     # pygame.draw.rect(screen, colorLight, (int(MenuButton.pos_x_prop * width), int(MenuButton.pos_y_prop * height), int(MenuButton.width_prop * width), int(MenuButton.height_prop * height)))
+    elif location == "GAME":
+        if level_image == None:
+            number_of_triangles = 250
+            map_size = (get_monitors()[0].width, get_monitors()[0].height)
+            ship_radius = 15
+            min_width = 50
+            max_width = 400
+            colour = (160, 100, 20)
+            seed = 130
+            level_type = LevelLinear.text.lower()
+
+            level_image = stage_one.set_up_level(
+                ship_radius,
+                number_of_triangles,
+                map_size,
+                level_type,
+                min_width,
+                max_width,
+                colour,
+                seed,
+            )
+
+            # Convert to string of raw bytes
+            mode = level_image.mode
+            size = level_image.size
+            print("size is ", size)
+            data = level_image.tobytes()
+
+            # Make a pygame surface from it
+            background = pygame.image.fromstring(data, size, mode)
+
+            # Now you can blit it in pygame
+            # screen = pygame.display.set_mode(map_size)
+            screen.blit(background, (0, 0))
+
+        quitButton.set_color(colorDark)
+        quitButton.display_text()
+        pygame.display.update()
+        # checking for events
+        for event in pygame.event.get():
+            # checking if the mouse button was released
+            if event.type == pygame.MOUSEBUTTONUP:
+                mouse = pygame.mouse.get_pos()
+
+                if quitButton.has_mouse_on_it(mouse[0], mouse[1]):
+                    running = False
 
             if event.type == pygame.QUIT:
                 running = False
+
+    if event.type == pygame.QUIT:
+        running = False
 
         pygame.display.update()
 

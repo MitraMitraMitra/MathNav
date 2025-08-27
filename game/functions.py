@@ -5,12 +5,14 @@ import random
 def get_function_for_level(level, map_size):
     """Return the function required to generate the given type of level."""
     if level == "constant":
+
         constant = random.randint(-int(0.3 * map_size[1]), int(0.3 * map_size[1]))
 
         def f(x):
             return constant
 
     elif level == "linear":
+
         slope = random.uniform(-1, 1)
         while abs(slope) <= 0.1:
             slope = random.uniform(-1, 1)
@@ -28,5 +30,10 @@ def get_function_for_level(level, map_size):
 
         def f(x):
             return 15 ** (x / 800)
+
+    elif level == "step":
+
+        def f(x):
+            return 30 * int(x / 100)
 
     return f
