@@ -1,0 +1,16 @@
+{
+    "unlocked_stages": [
+        {
+            "stage_number": 1,
+            "unlocked_levels": [
+                "linear"
+            ]
+        },
+        {
+            "stage_number": 2,
+            "unlocked_levels": [
+                "linear"
+            ]
+        }
+    ]
+}
