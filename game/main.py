@@ -11,11 +11,11 @@ import pygame
 import sys
 import stage_one
 from menu import menu_page
+from levels import create_levels_page
+from stages import stages_page
+from utils import helpers, types
 
-# Simple pygame program
-
-
-from utils import ui
+# from utils import ui
 
 
 pygame.init()
@@ -117,26 +117,44 @@ background_image_path = os.path.abspath(
 # MenuButton = ui.Button(screen, 0, 0.95, 0.1, 0.95, 0.1, "MENU", small_font, text_color)
 
 # location
-location = "MENU"
+location = types.Location("MENU", None, None)
 
 level_image = None
 
 # menu_page.set_up()
 # pygame.display.update()
 
+background = helpers.get_background()
+
+
 # Run until the user asks to quit
 running = True
 c = 1
-while running and c < 2000:
-    c = c + 1
-    if location == "MENU":
-        menu_page.set_up()
+while running:  # and c < 2000:
+    # c = c + 1
+    if location.type == "MENU":
+        menu_page.set_up(background)
         menu_page.check_for_hover()
         events = pygame.event.get()
         location = menu_page.handle_events(events)
+        # print("location is " + location)
         pygame.display.update()
 
-    elif location == "LEVELS":
+    elif location.type == "STAGES":
+        stages_page.set_up()
+        stages_page.check_for_hover()
+        events = pygame.event.get()
+        location = stages_page.handle_events(events)
+        pygame.display.update()
+
+    elif location.type == "LEVELS":
+        levels_page = create_levels_page(location)
+        levels_page.set_up()
+        levels_page.check_for_hover()
+        events = pygame.event.get()
+        location = levels_page.handle_events(events)
+        pygame.display.update()
+        """
         # Fill the background with white
         screen.fill((190, 130, 50))
 
@@ -181,6 +199,9 @@ while running and c < 2000:
                     location = "GAME"
 
         pygame.display.update()
+        """
+    elif location.type == "QUIT":
+        running = False
 
     elif location == "GAME1":
         # Fill the background with white

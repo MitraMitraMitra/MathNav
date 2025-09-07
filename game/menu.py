@@ -1,11 +1,16 @@
 import os
 import pygame
-from utils import ui
-from utils import helpers
+from utils import types, ui
 
 
 def events_handler(events):
-    # print("Yes!")
+    for event in events:
+        if event.type == pygame.MOUSEBUTTONUP:
+            mouse = pygame.mouse.get_pos()
+            if play_button.has_mouse_on_it(mouse[0], mouse[1]):
+                return "STAGES"
+            if quit_button.has_mouse_on_it(mouse[0], mouse[1]):
+                return "QUIT"
     return "MENU"
 
 
@@ -14,30 +19,37 @@ color_black = (0, 0, 0)
 color_white = (255, 255, 255)
 color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
-background = helpers.get_background()
 
+"""
 menu_page = ui.Page(
     screen,
     color_white,
     events_handler,
     background,
 )
-
+"""
 pygame.init()
 small_font = pygame.font.SysFont("Roboto", 30)
 
-PLAY = ui.Text("PLAY", small_font, "black")
-QUIT = ui.Text("QUIT", small_font, "black")
+PLAY = types.Text("PLAY", small_font, "black")
+QUIT = types.Text("QUIT", small_font, "black")
 
 play_button = ui.Button(
-    screen, 0.4, 0.425, 0.15, 0.1, 0.1, color_dark, PLAY, 0.05, color_blue
+    screen, 0.4, 0.425, 0.15, 0.1, 0.0, color_dark, PLAY, 0.05, color_blue
 )
 quit_button = ui.Button(
-    screen, 0.4, 0.575, 0.15, 0.1, 0.1, color_dark, QUIT, 0.05, color_blue
+    screen, 0.4, 0.575, 0.15, 0.1, 0.0, color_dark, QUIT, 0.05, color_blue
 )
 ui_elements = [play_button, quit_button]
+stages_location = types.Location("STAGES", None, None)
+quit_location = types.Location("QUIT", None, None)
+navigation_rules = [
+    types.NavigationRule(play_button, stages_location),
+    types.NavigationRule(quit_button, quit_location),
+]
 
-menu_page = ui.Page(screen, color_white, ui_elements, events_handler, background)
+menu_location = types.Location("MENU", None, None)
+menu_page = ui.Page(screen, color_white, menu_location, ui_elements, navigation_rules)
 
 # class MenuPage(ui.Page):
 #    def __init__(self, screen, color, background=None):

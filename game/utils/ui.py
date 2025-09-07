@@ -1,7 +1,4 @@
 import pygame
-from collections import namedtuple
-
-Text = namedtuple("Text", ["text", "text_font", "text_color"])
 
 
 class UIelement:
@@ -19,9 +16,9 @@ class UIelement:
         self.screen = screen
         screen_width, screen_height = screen.get_width(), screen.get_height()
         self.pos_x = pos_x_prop * screen_width
-        self.pos_y = pos_y_prop * screen_height
+        self.pos_y = pos_y_prop * screen_height * 0.9
         self.width = width_prop * screen_width
-        self.height = height_prop * screen_height
+        self.height = height_prop * screen_height * 0.9
         self.border_radius = int(self.width * border_radius_prop)
         self.color = color
         self.text = text.text
@@ -29,6 +26,11 @@ class UIelement:
         self.text_color = text.text_color
 
     def show(self):
+        # print(
+        #    "FOR {}, THE COORDINATES ARE {}".format(
+        #        self.text, (self.pos_x, self.pos_y, self.width, self.height)
+        #    )
+        # )
         pygame.draw.rect(
             self.screen,
             self.color,
@@ -86,13 +88,13 @@ class Button(UIelement):
                 self.screen,
                 self.border_highlight_color,
                 (
-                    self.pos_x - self.border_highlight_width,
-                    self.pos_y - self.border_highlight_width,
-                    self.width + 2 * self.border_highlight_width,
-                    self.height + 2 * self.border_highlight_width,
+                    self.pos_x,
+                    self.pos_y,
+                    self.width,
+                    self.height,
                 ),
                 width=self.border_highlight_width,
-                border_radius=self.border_radius + self.border_highlight_width,
+                border_radius=self.border_radius,
             )
 
     def has_mouse_on_it(self, mouse_pos_x, mouse_pos_y):
@@ -108,20 +110,21 @@ class LevelThumbnail(Button):
 
 
 class Page:
-    def __init__(self, screen, color, ui_elements, events_handler, background=None):
+    def __init__(self, screen, color, location, ui_elements, navigation_rules):
         self.screen = screen
         self.color = color
+        self.location = location
         self.ui_elements = ui_elements
-        self.events_handler = events_handler
-        self.background = background
+        self.navigation_rules = navigation_rules
 
-    def set_up(self):
-        # self.screen.fill(self.color)
-        if self.background is not None:
-            self.screen.blit(self.background, (0, 0))
+    def set_up(self, background=None):
+        self.screen.fill(self.color)
+        if background is not None:
+            self.screen.blit(background, (0, 0))
         for ui_element in self.ui_elements:
             ui_element.show()
             ui_element.display_text()
+            # print("done showing " + ui_element.text)
 
     def check_for_hover(self):
         mouse = pygame.mouse.get_pos()
@@ -134,4 +137,17 @@ class Page:
                 break
 
     def handle_events(self, events):
-        return self.events_handler(events)
+        for event in events:
+            if event.type == pygame.MOUSEBUTTONUP:
+                mouse = pygame.mouse.get_pos()
+                mouse_pos_x, mouse_pos_y = mouse[0], mouse[1]
+                for navigation_rule in self.navigation_rules:
+                    if navigation_rule.ui_element.has_mouse_on_it(
+                        mouse_pos_x, mouse_pos_y
+                    ):
+                        return navigation_rule.destination_page
+                self.handle_event(event)
+        return self.location
+
+    def handle_event(self, event):
+        pass
