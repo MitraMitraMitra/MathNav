@@ -16,9 +16,9 @@ class UIelement:
         self.screen = screen
         screen_width, screen_height = screen.get_width(), screen.get_height()
         self.pos_x = pos_x_prop * screen_width
-        self.pos_y = pos_y_prop * screen_height * 0.9
+        self.pos_y = pos_y_prop * screen_height
         self.width = width_prop * screen_width
-        self.height = height_prop * screen_height * 0.9
+        self.height = height_prop * screen_height
         self.border_radius = int(self.width * border_radius_prop)
         self.color = color
         self.text = text.text
@@ -110,12 +110,15 @@ class LevelThumbnail(Button):
 
 
 class Page:
-    def __init__(self, screen, color, location, ui_elements, navigation_rules):
+    def __init__(
+        self, screen, color, location, ui_elements, navigation_rules, previous_page=None
+    ):
         self.screen = screen
         self.color = color
         self.location = location
         self.ui_elements = ui_elements
         self.navigation_rules = navigation_rules
+        self.previous_page = previous_page
 
     def set_up(self, background=None):
         self.screen.fill(self.color)
@@ -146,8 +149,16 @@ class Page:
                         mouse_pos_x, mouse_pos_y
                     ):
                         return navigation_rule.destination_page
-                self.handle_event(event)
+                for ui_element in self.ui_elements:
+                    if ui_element.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
+                        self.handle_event(event, ui_element)
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                if self.previous_page is not None:
+                    return self.previous_page
+
+            # self.handle_event(event)
+
         return self.location
 
-    def handle_event(self, event):
+    def handle_event(self, event, ui_element=None):
         pass
