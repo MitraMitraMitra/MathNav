@@ -3,13 +3,17 @@
         {
             "stage_number": 1,
             "unlocked_levels": [
-                "linear"
+                "linear",
+                "polynomial",
+                "trigonometric"
             ]
         },
         {
             "stage_number": 2,
             "unlocked_levels": [
-                "linear"
+                "linear integral",
+                "polynomial integral",
+                "trigonometric integral"
             ]
         }
     ]
