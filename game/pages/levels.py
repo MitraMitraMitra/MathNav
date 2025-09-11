@@ -1,16 +1,61 @@
 import os
 import pygame
-from utils import helpers, types, ui
+from utils import helpers, types, ui, fonts
 
 
-level_font = pygame.font.SysFont("Roboto", 60)
+# level_font = pygame.font.SysFont("Roboto", 60)
 color_white = (255, 255, 255)
 color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
+# screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
 
-def create_levels_page(location):
-    screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+class LevelsPage(ui.Page):
+    def __init__(self, screen, location):
+        game_data = helpers.get_game_data()
+        stage = [
+            stage
+            for stage in game_data["unlocked_stages"]
+            if stage["stage_number"] == location.stage_number
+        ][0]
+        unlocked_levels = stage["unlocked_levels"]
+        ui_elements = []
+        navigation_rules = []
+        for level_index in range(0, len(unlocked_levels)):
+            level_button_font = types.Text(
+                unlocked_levels[level_index].upper(), fonts.level_font, "black"
+            )
+            level_fraction = 1 / len(unlocked_levels)
+            pos_x = 0
+            pos_y = level_index * level_fraction
+            level_button = ui.Button(
+                screen,
+                pos_x,
+                pos_y,
+                1,
+                level_fraction,
+                0.0,
+                color_dark,
+                level_button_font,
+                0.05,
+                color_blue,
+            )
+            ui_elements.append(level_button)
+
+            menu_location = types.Location("MENU", None, None)
+            stages_location = types.Location("STAGES", None, None)
+            navigation_rules.append(types.NavigationRule(level_button, menu_location))
+
+            super().__init__(
+                screen, color_white, location, ui_elements, navigation_rules
+            )
+
+    def handle_event(self, event):
+        pass
+
+
+"""
+def create_levels_page(screen, location):
     game_data = helpers.get_game_data()
     stage = [
         stage
@@ -20,9 +65,9 @@ def create_levels_page(location):
     unlocked_levels = stage["unlocked_levels"]
     levels_buttons = []
     navigation_rules = []
-    for level_index in range(0, unlocked_levels):
+    for level_index in range(0, len(unlocked_levels)):
         level_button_font = types.Text(
-            "STAGE {}".format(unlocked_levels[level_index]), level_font, "black"
+            unlocked_levels[level_index].upper(), fonts.level_font, "black"
         )
         level_fraction = 1 / len(unlocked_levels)
         pos_x = 0
@@ -39,14 +84,21 @@ def create_levels_page(location):
             0.05,
             color_blue,
         )
+        levels_buttons.append(level_button)
 
         menu_location = types.Location("MENU", None, None)
+        stages_location = types.Location("STAGES", None, None)
         navigation_rules.append(types.NavigationRule(level_button, menu_location))
     levels_page = ui.Page(
-        screen, color_white, location, levels_buttons, navigation_rules
+        screen,
+        color_white,
+        location,
+        levels_buttons,
+        navigation_rules,
+        stages_location,
     )
     return levels_page
-
+"""
 
 """
     def events_handler(events, location):

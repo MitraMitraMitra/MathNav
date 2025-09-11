@@ -1,6 +1,6 @@
 import os
 import pygame
-from utils import helpers, types, ui
+from utils import helpers, types, ui, fonts
 
 
 def events_handler(events):
@@ -13,67 +13,119 @@ def events_handler(events):
     return "STAGES"
 
 
-screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+# screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 color_black = (0, 0, 0)
 color_white = (255, 255, 255)
 color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
 
-pygame.init()
-small_font = pygame.font.SysFont("Roboto", 30)
-level_font = pygame.font.SysFont("Roboto", 60)
+# pygame.init()
+# small_font = pygame.font.SysFont("Roboto", 30)
+# level_font = pygame.font.SysFont("Roboto", 60)
 
-screen_width, screen_height = screen.get_size()[0], screen.get_size()[1]
-game_data = helpers.get_game_data()
-unlocked_stages = game_data["unlocked_stages"]
-stages_buttons = []
-navigation_rules = []
-for unlocked_stage in unlocked_stages:
-    stage_number = unlocked_stage["stage_number"]
-    stage_number_fraction = 1 / len(unlocked_stages)
-    stage_button_font = types.Text("STAGE {}".format(stage_number), level_font, "black")
-    pos_x = 0
-    pos_y = (stage_number - 1) * stage_number_fraction
-    stage_button = ui.Button(
+
+class StagesPage(ui.Page):
+    def __init__(self, screen):
+        game_data = helpers.get_game_data()
+        unlocked_stages = game_data["unlocked_stages"]
+        ui_elements = []
+        navigation_rules = []
+        for unlocked_stage in unlocked_stages:
+            stage_number = unlocked_stage["stage_number"]
+            stage_number_fraction = 1 / len(unlocked_stages)
+            stage_button_font = types.Text(
+                "STAGE {}".format(stage_number), fonts.stage_font, "black"
+            )
+            pos_x = 0
+            pos_y = (stage_number - 1) * stage_number_fraction
+            stage_button = ui.Button(
+                screen,
+                pos_x,
+                pos_y,
+                1,
+                stage_number_fraction,
+                0.0,
+                color_dark,
+                stage_button_font,
+                0.05,
+                color_blue,
+            )
+            ui_elements.append(stage_button)
+            levels_location = types.Location("LEVELS", stage_number, None)
+            stages_location = types.Location("STAGES", None, None)
+            navigation_rules.append(types.NavigationRule(stage_button, levels_location))
+
+        super().__init__(
+            screen, color_white, stages_location, ui_elements, navigation_rules
+        )
+
+        def handle_event(self, event):
+            pass
+
+
+'''
+def create_stages_page(screen):
+    # screen_width, screen_height = screen.get_size()[0], screen.get_size()[1]
+    game_data = helpers.get_game_data()
+    unlocked_stages = game_data["unlocked_stages"]
+    stages_buttons = []
+    navigation_rules = []
+    for unlocked_stage in unlocked_stages:
+        stage_number = unlocked_stage["stage_number"]
+        stage_number_fraction = 1 / len(unlocked_stages)
+        stage_button_font = types.Text(
+            "STAGE {}".format(stage_number), fonts.stage_font, "black"
+        )
+        pos_x = 0
+        pos_y = (stage_number - 1) * stage_number_fraction
+        stage_button = ui.Button(
+            screen,
+            pos_x,
+            pos_y,
+            1,
+            stage_number_fraction,
+            0.0,
+            color_dark,
+            stage_button_font,
+            0.05,
+            color_blue,
+        )
+        stages_buttons.append(stage_button)
+        levels_location = types.Location("LEVELS", stage_number, None)
+        navigation_rules.append(types.NavigationRule(stage_button, levels_location))
+
+    """
+    BACK = types.Text("BACK", small_font, "black")
+    back_button = ui.Button(
         screen,
-        pos_x,
-        pos_y,
+        0.1,
+        0.1,
         1,
-        stage_number_fraction,
+        0.1,
         0.0,
         color_dark,
-        stage_button_font,
+        BACK,
         0.05,
         color_blue,
     )
-    stages_buttons.append(stage_button)
-    levels_location = types.Location("LEVELS", stage_number, None)
-    navigation_rules.append(types.NavigationRule(stage_button, levels_location))
+    """
 
-BACK = types.Text("BACK", small_font, "black")
-back_button = ui.Button(
-    screen,
-    0.1,
-    0.1,
-    1,
-    0.1,
-    0.0,
-    color_dark,
-    BACK,
-    0.05,
-    color_blue,
-)
+    ui_elements = stages_buttons  # + [back_button]
 
-ui_elements = stages_buttons + [back_button]
+    menu_location = types.Location("MENU", None, None)
+    # navigation_rules.append(types.NavigationRule(back_button, menu_location))
+    stages_location = types.Location("STAGES", None, None)
+    stages_page = ui.Page(
+        screen,
+        color_white,
+        stages_location,
+        ui_elements,
+        navigation_rules,
+        menu_location,
+    )
 
-
-menu_location = types.Location("MENU", None, None)
-navigation_rules.append(types.NavigationRule(back_button, menu_location))
-stages_location = types.Location("STAGES", None, None)
-stages_page = ui.Page(
-    screen, color_white, stages_location, ui_elements, navigation_rules
-)
-
+    return stages_page
+'''
 
 # LINEAR = types.Text("LINEAR", level_font, "black")
 # POLYNOMIAL = types.Text("POLYNOMIAL", level_font, "black")

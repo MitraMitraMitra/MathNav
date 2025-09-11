@@ -10,19 +10,20 @@ from pygame import *
 import pygame
 import sys
 import stage_one
-from menu import menu_page
-from levels import create_levels_page
-from stages import stages_page
+from pages import LevelsPage, MenuPage, StagesPage
+
+# from levels import create_levels_page
+# from stages import stages_page
 from utils import helpers, types
 
 # from utils import ui
 
 
-pygame.init()
+# pygame.init()
 
 # Set up the drawing window
 # screen = pygame.display.set_mode([500, 500], pygame.RESIZABLE)
-# screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 # screen = pygame.display.set_mode(event.w, event.h, pygame.RESIZABLE)
 """
 # Load background image (make sure the path is correct)
@@ -126,7 +127,10 @@ level_image = None
 
 background = helpers.get_background()
 
-
+# menu_page = create_menu_page()
+menu_page = MenuPage(screen)
+stages_page = None
+levels_page = None
 # Run until the user asks to quit
 running = True
 c = 1
@@ -141,6 +145,9 @@ while running:  # and c < 2000:
         pygame.display.update()
 
     elif location.type == "STAGES":
+        # stages_page = create_stages_page(screen)
+        if stages_page is None:
+            stages_page = StagesPage(screen)
         stages_page.set_up()
         stages_page.check_for_hover()
         events = pygame.event.get()
@@ -148,7 +155,9 @@ while running:  # and c < 2000:
         pygame.display.update()
 
     elif location.type == "LEVELS":
-        levels_page = create_levels_page(location)
+        if levels_page is None:
+            levels_page = LevelsPage(screen, location)
+        # levels_page = create_levels_page(screen, location)
         levels_page.set_up()
         levels_page.check_for_hover()
         events = pygame.event.get()

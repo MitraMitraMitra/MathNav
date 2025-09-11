@@ -1,6 +1,6 @@
 import os
 import pygame
-from utils import types, ui
+from utils import types, ui, fonts
 
 
 def events_handler(events):
@@ -28,28 +28,63 @@ menu_page = ui.Page(
     background,
 )
 """
-pygame.init()
-small_font = pygame.font.SysFont("Roboto", 30)
+# pygame.init()
+# small_font = pygame.font.SysFont("Roboto", 30)
 
-PLAY = types.Text("PLAY", small_font, "black")
-QUIT = types.Text("QUIT", small_font, "black")
+PLAY = types.Text("PLAY", fonts.small_font, "black")
+QUIT = types.Text("QUIT", fonts.small_font, "black")
 
-play_button = ui.Button(
-    screen, 0.4, 0.425, 0.15, 0.1, 0.0, color_dark, PLAY, 0.05, color_blue
-)
-quit_button = ui.Button(
-    screen, 0.4, 0.575, 0.15, 0.1, 0.0, color_dark, QUIT, 0.05, color_blue
-)
-ui_elements = [play_button, quit_button]
-stages_location = types.Location("STAGES", None, None)
-quit_location = types.Location("QUIT", None, None)
-navigation_rules = [
-    types.NavigationRule(play_button, stages_location),
-    types.NavigationRule(quit_button, quit_location),
-]
 
-menu_location = types.Location("MENU", None, None)
-menu_page = ui.Page(screen, color_white, menu_location, ui_elements, navigation_rules)
+class MenuPage(ui.Page):
+    def __init__(self, screen):
+        play_button = ui.Button(
+            screen, 0.4, 0.425, 0.15, 0.1, 0.0, color_dark, PLAY, 0.05, color_blue
+        )
+        quit_button = ui.Button(
+            screen, 0.4, 0.575, 0.15, 0.1, 0.0, color_dark, QUIT, 0.05, color_blue
+        )
+        ui_elements = [play_button, quit_button]
+        stages_location = types.Location("STAGES", None, None)
+        quit_location = types.Location("QUIT", None, None)
+        navigation_rules = [
+            types.NavigationRule(play_button, stages_location),
+            types.NavigationRule(quit_button, quit_location),
+        ]
+
+        menu_location = types.Location("MENU", None, None)
+        # menu_page = ui.Page(
+        #    screen, color_white, menu_location, ui_elements, navigation_rules
+        # )
+        super().__init__(
+            screen, color_white, menu_location, ui_elements, navigation_rules
+        )
+
+    def handle_event(self, event):
+        pass
+
+
+"""   
+def create_menu_page():
+    play_button = ui.Button(
+        screen, 0.4, 0.425, 0.15, 0.1, 0.0, color_dark, PLAY, 0.05, color_blue
+    )
+    quit_button = ui.Button(
+        screen, 0.4, 0.575, 0.15, 0.1, 0.0, color_dark, QUIT, 0.05, color_blue
+    )
+    ui_elements = [play_button, quit_button]
+    stages_location = types.Location("STAGES", None, None)
+    quit_location = types.Location("QUIT", None, None)
+    navigation_rules = [
+        types.NavigationRule(play_button, stages_location),
+        types.NavigationRule(quit_button, quit_location),
+    ]
+
+    menu_location = types.Location("MENU", None, None)
+    menu_page = ui.Page(
+        screen, color_white, menu_location, ui_elements, navigation_rules
+    )
+    return menu_page
+"""
 
 # class MenuPage(ui.Page):
 #    def __init__(self, screen, color, background=None):
