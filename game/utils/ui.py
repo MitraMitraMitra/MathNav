@@ -1,4 +1,35 @@
 import pygame
+from utils import helpers
+
+
+class Game:
+    def __init__(self, screen):
+        self.screen = screen
+        self.pages = []
+        # self.locations = [page.current_location for page in pages]
+        self.location_and_pages = {}  # dict(zip(self.locations, self.pages))
+        self.previous_location = None
+        self.current_location = None
+
+    def add_page(self, location):
+        new_page = helpers.get_page_at_location(location)
+        self.location_and_pages[location] = new_page
+        return new_page
+
+    def create_new_frame(self):
+        if self.current_location != self.previous_location:
+            if self.current_location not in self.location_and_pages:
+                page = self.add_page(location)
+            else:
+                page = self.location_and_pages[self.current_location]
+
+            page.update()
+
+        page.set_up()
+        page.check_for_hover()
+        events = pygame.event.get()
+        location = page.handle_events(events)
+        pygame.display.update()
 
 
 class UIelement:
@@ -111,19 +142,30 @@ class LevelThumbnail(Button):
 
 class Page:
     def __init__(
-        self, screen, color, location, ui_elements, navigation_rules, previous_page=None
+        self,
+        screen,
+        color,
+        location,
+        ui_elements,
+        navigation_rules,
+        background=None,
+        higher_level_location=None,
     ):
         self.screen = screen
         self.color = color
         self.location = location
         self.ui_elements = ui_elements
         self.navigation_rules = navigation_rules
-        self.previous_page = previous_page
+        self.background = background
+        self.higher_level_location = higher_level_location
 
-    def set_up(self, background=None):
+    def update(self):
+        pass
+
+    def set_up(self):
         self.screen.fill(self.color)
-        if background is not None:
-            self.screen.blit(background, (0, 0))
+        if self.background is not None:
+            self.screen.blit(self.background, (0, 0))
         for ui_element in self.ui_elements:
             ui_element.show()
             ui_element.display_text()
@@ -153,8 +195,8 @@ class Page:
                     if ui_element.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
                         self.handle_event(event, ui_element)
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                if self.previous_page is not None:
-                    return self.previous_page
+                if self.higher_level_location is not None:
+                    return self.higher_level_location
 
             # self.handle_event(event)
 
