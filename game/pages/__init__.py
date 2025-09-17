@@ -6,3 +6,5 @@ from .stages import StagesPage
 
 # from .levels import create_levels_page
 from .levels import LevelsPage
+
+from .game_levels import get_level_page

@@ -1,8 +1,8 @@
 import os
 import pygame
-from utils import types, ui, fonts
+from utils import types, ui, fonts, constants
 
-
+"""
 def events_handler(events):
     for event in events:
         if event.type == pygame.MOUSEBUTTONUP:
@@ -12,7 +12,7 @@ def events_handler(events):
             if quit_button.has_mouse_on_it(mouse[0], mouse[1]):
                 return "QUIT"
     return "MENU"
-
+"""
 
 screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 color_black = (0, 0, 0)
@@ -44,19 +44,19 @@ class MenuPage(ui.Page):
             screen, 0.4, 0.575, 0.15, 0.1, 0.0, color_dark, QUIT, 0.05, color_blue
         )
         ui_elements = [play_button, quit_button]
-        stages_location = types.Location("STAGES", None, None)
-        quit_location = types.Location("QUIT", None, None)
+        # stages_location = types.Location("STAGES", None, None)
+        # quit_location = types.Location("QUIT", None, None)
         navigation_rules = [
-            types.NavigationRule(play_button, stages_location),
-            types.NavigationRule(quit_button, quit_location),
+            types.NavigationRule(play_button, constants.STAGES_LOCATION),
+            types.NavigationRule(quit_button, constants.QUIT_LOCATION),
         ]
 
-        menu_location = types.Location("MENU", None, None)
+        # menu_location = types.Location("MENU", None, None)
         # menu_page = ui.Page(
         #    screen, color_white, menu_location, ui_elements, navigation_rules
         # )
         super().__init__(
-            screen, color_white, menu_location, ui_elements, navigation_rules
+            screen, color_white, constants.MENU_LOCATION, ui_elements, navigation_rules
         )
 
     def handle_event(self, event):

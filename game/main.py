@@ -14,10 +14,15 @@ from pages import LevelsPage, MenuPage, StagesPage
 
 # from levels import create_levels_page
 # from stages import stages_page
-from utils import helpers, types
+from utils import helpers, types, constants
 
 # from utils import ui
 
+from pages import game_levels
+
+# from game_levels import level_1
+loc = types.Location("LEVEL", 2, 2)
+print(game_levels.get_level_page(loc))
 
 # pygame.init()
 
@@ -118,7 +123,8 @@ background_image_path = os.path.abspath(
 # MenuButton = ui.Button(screen, 0, 0.95, 0.1, 0.95, 0.1, "MENU", small_font, text_color)
 
 # location
-location = types.Location("MENU", None, None)
+# location = types.Location("MENU", None, None)
+location = constants.MENU_LOCATION
 
 level_image = None
 
@@ -137,7 +143,7 @@ c = 1
 while running:  # and c < 2000:
     # c = c + 1
     if location.type == "MENU":
-        menu_page.set_up(background)
+        menu_page.set_up()
         menu_page.check_for_hover()
         events = pygame.event.get()
         location = menu_page.handle_events(events)
@@ -146,7 +152,7 @@ while running:  # and c < 2000:
 
     elif location.type == "STAGES":
         # stages_page = create_stages_page(screen)
-        if stages_page is None:
+        if stages_page.has_been_set_up:
             stages_page = StagesPage(screen)
         stages_page.set_up()
         stages_page.check_for_hover()

@@ -1,8 +1,8 @@
 import os
 import pygame
-from utils import helpers, types, ui, fonts
+from utils import helpers, types, ui, fonts, constants
 
-
+"""
 def events_handler(events):
     for event in events:
         if event.type == pygame.MOUSEBUTTONUP:
@@ -11,7 +11,7 @@ def events_handler(events):
                 if stage_button.has_mouse_on_it(mouse[0], mouse[1]):
                     return "MENU"
     return "STAGES"
-
+"""
 
 # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 color_black = (0, 0, 0)
@@ -52,11 +52,15 @@ class StagesPage(ui.Page):
             )
             ui_elements.append(stage_button)
             levels_location = types.Location("LEVELS", stage_number, None)
-            stages_location = types.Location("STAGES", None, None)
             navigation_rules.append(types.NavigationRule(stage_button, levels_location))
 
         super().__init__(
-            screen, color_white, stages_location, ui_elements, navigation_rules
+            screen,
+            color_white,
+            constants.STAGES_LOCATION,
+            ui_elements,
+            navigation_rules,
+            higher_level_location=constants.MENU_LOCATION,
         )
 
         def handle_event(self, event):

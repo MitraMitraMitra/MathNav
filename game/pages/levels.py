@@ -1,6 +1,6 @@
 import os
 import pygame
-from utils import helpers, types, ui, fonts
+from utils import helpers, types, ui, fonts, constants
 
 
 # level_font = pygame.font.SysFont("Roboto", 60)
@@ -42,12 +42,17 @@ class LevelsPage(ui.Page):
             )
             ui_elements.append(level_button)
 
-            menu_location = types.Location("MENU", None, None)
-            stages_location = types.Location("STAGES", None, None)
-            navigation_rules.append(types.NavigationRule(level_button, menu_location))
+            navigation_rules.append(
+                types.NavigationRule(level_button, constants.MENU_LOCATION)
+            )
 
             super().__init__(
-                screen, color_white, location, ui_elements, navigation_rules
+                screen,
+                color_white,
+                location,
+                ui_elements,
+                navigation_rules,
+                higher_level_location=constants.STAGES_LOCATION,
             )
 
     def handle_event(self, event):
