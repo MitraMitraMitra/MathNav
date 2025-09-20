@@ -14,15 +14,44 @@ from pages import LevelsPage, MenuPage, StagesPage
 
 # from levels import create_levels_page
 # from stages import stages_page
-from utils import helpers, types, constants
+from utils import helpers, types, constants, ui
 
-# from utils import ui
+from pages import get_page_at_location
 
-from pages import game_levels
+
+class Game:
+    def __init__(self, screen, initial_pages=[]):
+        self.screen = screen
+        self.pages = initial_pages
+        self.location_and_pages = {}
+        for page in initial_pages:
+            self.location_and_pages[page.location] = page
+        first_location = list(self.location_and_pages)[0]
+        self.previous_location = None
+        self.current_location = first_location
+
+    def add_page(self, location):
+        new_page = get_page_at_location(self.screen, location)
+        self.location_and_pages[location] = new_page
+
+    def create_new_frame(self):
+        if self.current_location != self.previous_location:
+            if self.current_location not in self.location_and_pages:
+                self.add_page(self.current_location)
+
+        page = self.location_and_pages[self.current_location]
+
+        page.update()
+
+        self.previous_location = self.current_location
+        page.set_up()
+        page.check_for_hover()
+        events = pygame.event.get()
+        self.current_location = page.handle_events(events)
+        pygame.display.update()
+
 
 # from game_levels import level_1
-loc = types.Location("LEVEL", 2, 2)
-print(game_levels.get_level_page(loc))
 
 # pygame.init()
 
@@ -133,13 +162,29 @@ level_image = None
 
 background = helpers.get_background()
 
-# menu_page = create_menu_page()
-menu_page = MenuPage(screen)
-stages_page = None
-levels_page = None
+# menu_page = MenuPage(screen)
+# stages_page = None
+# levels_page = None
+
+
+menu_page = MenuPage(screen, background)
+stages_page = StagesPage(screen)
+# levels_page = None
+
+game = Game(screen, [menu_page, stages_page])
+
 # Run until the user asks to quit
 running = True
 c = 1
+
+while running:
+    game.create_new_frame()
+    # print(game.current_location)
+    if game.current_location == constants.QUIT_LOCATION:
+        running = False
+
+
+'''
 while running:  # and c < 2000:
     # c = c + 1
     if location.type == "MENU":
@@ -332,5 +377,5 @@ while running:  # and c < 2000:
     #    running = False
 
     #    pygame.display.update()
-
+'''
 pygame.quit()

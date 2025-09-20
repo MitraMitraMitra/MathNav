@@ -1,35 +1,6 @@
 import pygame
-from utils import helpers
 
-
-class Game:
-    def __init__(self, screen):
-        self.screen = screen
-        self.pages = []
-        # self.locations = [page.current_location for page in pages]
-        self.location_and_pages = {}  # dict(zip(self.locations, self.pages))
-        self.previous_location = None
-        self.current_location = None
-
-    def add_page(self, location):
-        new_page = helpers.get_page_at_location(location)
-        self.location_and_pages[location] = new_page
-        return new_page
-
-    def create_new_frame(self):
-        if self.current_location != self.previous_location:
-            if self.current_location not in self.location_and_pages:
-                page = self.add_page(location)
-            else:
-                page = self.location_and_pages[self.current_location]
-
-            page.update()
-
-        page.set_up()
-        page.check_for_hover()
-        events = pygame.event.get()
-        location = page.handle_events(events)
-        pygame.display.update()
+# from utils import helpers
 
 
 class UIelement:
@@ -52,9 +23,12 @@ class UIelement:
         self.height = height_prop * screen_height
         self.border_radius = int(self.width * border_radius_prop)
         self.color = color
-        self.text = text.text
-        self.text_font = text.text_font
-        self.text_color = text.text_color
+        if text is not None:
+            self.text = text.text
+            self.text_font = text.text_font
+            self.text_color = text.text_color
+        else:
+            self.text = None
 
     def show(self):
         # print(
@@ -147,7 +121,7 @@ class Page:
         color,
         location,
         ui_elements,
-        navigation_rules,
+        navigation_rules=[],
         background=None,
         higher_level_location=None,
     ):
@@ -155,6 +129,9 @@ class Page:
         self.color = color
         self.location = location
         self.ui_elements = ui_elements
+        self.buttons = [
+            ui_element for ui_element in ui_elements if isinstance(ui_element, Button)
+        ]
         self.navigation_rules = navigation_rules
         self.background = background
         self.higher_level_location = higher_level_location
@@ -169,14 +146,13 @@ class Page:
         for ui_element in self.ui_elements:
             ui_element.show()
             ui_element.display_text()
-            # print("done showing " + ui_element.text)
 
     def check_for_hover(self):
         mouse = pygame.mouse.get_pos()
         mouse_pos_x, mouse_pos_y = mouse[0], mouse[1]
-        for ui_element in self.ui_elements:
-            if ui_element.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
-                ui_element.highlight()
+        for button in self.buttons:
+            if button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
+                button.highlight()
                 # Only one UI element can be hovered over at once,
                 # so no need to check more after finding one.
                 break
@@ -187,13 +163,12 @@ class Page:
                 mouse = pygame.mouse.get_pos()
                 mouse_pos_x, mouse_pos_y = mouse[0], mouse[1]
                 for navigation_rule in self.navigation_rules:
-                    if navigation_rule.ui_element.has_mouse_on_it(
-                        mouse_pos_x, mouse_pos_y
-                    ):
-                        return navigation_rule.destination_page
-                for ui_element in self.ui_elements:
-                    if ui_element.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
-                        self.handle_event(event, ui_element)
+                    if navigation_rule.button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
+                        return navigation_rule.new_location
+
+                for button in self.buttons:
+                    if button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
+                        self.handle_event(event, button)
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.higher_level_location is not None:
                     return self.higher_level_location
@@ -202,5 +177,6 @@ class Page:
 
         return self.location
 
-    def handle_event(self, event, ui_element=None):
+    def handle_event(self, event, button=None):
+        print("default method was used for", button.text)
         pass
