@@ -8,3 +8,5 @@ from .stages import StagesPage
 from .levels import LevelsPage
 
 from .game_levels import get_level_page
+
+from .main import get_page_at_location

@@ -33,7 +33,7 @@ class StagesPage(ui.Page):
         for unlocked_stage in unlocked_stages:
             stage_number = unlocked_stage["stage_number"]
             stage_number_fraction = 1 / len(unlocked_stages)
-            stage_button_font = types.Text(
+            stage_button_text = types.Text(
                 "STAGE {}".format(stage_number), fonts.stage_font, "black"
             )
             pos_x = 0
@@ -46,7 +46,7 @@ class StagesPage(ui.Page):
                 stage_number_fraction,
                 0.0,
                 color_dark,
-                stage_button_font,
+                stage_button_text,
                 0.05,
                 color_blue,
             )
@@ -62,9 +62,6 @@ class StagesPage(ui.Page):
             navigation_rules,
             higher_level_location=constants.MENU_LOCATION,
         )
-
-        def handle_event(self, event):
-            pass
 
 
 '''

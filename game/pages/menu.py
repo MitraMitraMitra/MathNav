@@ -36,7 +36,7 @@ QUIT = types.Text("QUIT", fonts.small_font, "black")
 
 
 class MenuPage(ui.Page):
-    def __init__(self, screen):
+    def __init__(self, screen, background):
         play_button = ui.Button(
             screen, 0.4, 0.425, 0.15, 0.1, 0.0, color_dark, PLAY, 0.05, color_blue
         )
@@ -56,11 +56,13 @@ class MenuPage(ui.Page):
         #    screen, color_white, menu_location, ui_elements, navigation_rules
         # )
         super().__init__(
-            screen, color_white, constants.MENU_LOCATION, ui_elements, navigation_rules
+            screen,
+            color_white,
+            constants.MENU_LOCATION,
+            ui_elements,
+            navigation_rules,
+            background,
         )
-
-    def handle_event(self, event):
-        pass
 
 
 """   

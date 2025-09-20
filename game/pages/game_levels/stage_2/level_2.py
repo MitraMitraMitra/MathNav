@@ -1,1 +1,1 @@
-level_data = "stage 2 level 2"
+level_page = "stage 2 level 2"

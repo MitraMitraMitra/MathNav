@@ -41,10 +41,10 @@ class LevelsPage(ui.Page):
                 color_blue,
             )
             ui_elements.append(level_button)
-
-            navigation_rules.append(
-                types.NavigationRule(level_button, constants.MENU_LOCATION)
+            level_location = types.Location(
+                "GAME_LEVEL", location.stage_number, level_index + 1
             )
+            navigation_rules.append(types.NavigationRule(level_button, level_location))
 
             super().__init__(
                 screen,
@@ -54,9 +54,6 @@ class LevelsPage(ui.Page):
                 navigation_rules,
                 higher_level_location=constants.STAGES_LOCATION,
             )
-
-    def handle_event(self, event):
-        pass
 
 
 """

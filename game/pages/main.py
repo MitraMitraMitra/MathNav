@@ -1,8 +1,8 @@
 from utils import constants
-from menu import MenuPage
-from menu import StagesPage
-from menu import MenuPage
-from game_levels import get_level_page
+from .menu import MenuPage
+from .stages import StagesPage
+from .levels import LevelsPage
+from .game_levels import get_level_page
 
 
 def get_page_at_location(screen, location):
@@ -11,6 +11,7 @@ def get_page_at_location(screen, location):
     if location.type == constants.STAGES_LOCATION:
         return StagesPage(screen)
     if location.type == "LEVELS":
-        return StagesPage(screen)
+        return LevelsPage(screen, location)
     if location.type == "GAME_LEVEL":
-        return get_level_page(location)
+        LevelPage = get_level_page(location)
+        return LevelPage(screen)
