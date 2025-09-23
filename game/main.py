@@ -80,7 +80,7 @@ background_image_path = os.path.abspath(
 
 # background = pygame.image.load(background_image_path).convert_alpha()
 
-# screenWidth, screenHeight = screen.get_width(), screen.get_height()
+screen_width, screen_height = screen.get_width(), screen.get_height()
 # width, height = screen.get_width(), screen.get_height()
 
 # Optional: Scale background to fit the screen
@@ -160,14 +160,14 @@ level_image = None
 # menu_page.set_up()
 # pygame.display.update()
 
-background = helpers.get_background()
+menu_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
 
 # menu_page = MenuPage(screen)
 # stages_page = None
 # levels_page = None
 
 
-menu_page = MenuPage(screen, background)
+menu_page = MenuPage(screen, menu_background)
 stages_page = StagesPage(screen)
 # levels_page = None
 
