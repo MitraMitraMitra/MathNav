@@ -7,6 +7,7 @@ class UIelement:
     def __init__(
         self,
         screen,
+        clickable,
         pos_x_prop,
         pos_y_prop,
         width_prop,
@@ -17,6 +18,7 @@ class UIelement:
     ):
         self.screen = screen
         screen_width, screen_height = screen.get_width(), screen.get_height()
+        self.clickable = clickable
         self.pos_x = pos_x_prop * screen_width
         self.pos_y = pos_y_prop * screen_height
         self.width = width_prop * screen_width
@@ -72,6 +74,7 @@ class Button(UIelement):
     ):
         super().__init__(
             screen,
+            True,
             pos_x_prop,
             pos_y_prop,
             width_prop,
@@ -130,7 +133,7 @@ class Page:
         self.location = location
         self.ui_elements = ui_elements
         self.buttons = [
-            ui_element for ui_element in ui_elements if isinstance(ui_element, Button)
+            ui_element for ui_element in ui_elements if ui_element.clickable
         ]
         self.navigation_rules = navigation_rules
         self.background = background
