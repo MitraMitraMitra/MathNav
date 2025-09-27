@@ -12,8 +12,6 @@ import sys
 import stage_one
 from pages import LevelsPage, MenuPage, StagesPage
 
-# from levels import create_levels_page
-# from stages import stages_page
 from utils import helpers, types, constants, ui
 
 from pages import get_page_at_location
@@ -51,30 +49,11 @@ class Game:
         pygame.display.update()
 
 
-# from game_levels import level_1
-
 # pygame.init()
 
 # Set up the drawing window
-# screen = pygame.display.set_mode([500, 500], pygame.RESIZABLE)
 screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-# screen = pygame.display.set_mode(event.w, event.h, pygame.RESIZABLE)
-"""
-# Load background image (make sure the path is correct)
-background_image_path = os.path.abspath(
-    os.path.join(
-        os.getcwd(),
-        "..",
-        "MathNav",
-        "assets",
-        "images",
-        "main_menu_background.png",
-    )
-)
 
-"""
-# print("path:")
-# print(background_image_path)
 
 # map_size = (get_monitors()[0].width, int(0.95 * get_monitors()[0].height))
 
@@ -179,7 +158,6 @@ c = 1
 
 while running:
     game.create_new_frame()
-    # print(game.current_location)
     if game.current_location == constants.QUIT_LOCATION:
         running = False
 
