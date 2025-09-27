@@ -44,6 +44,8 @@ class StagesPage(ui.Page):
                 pos_y,
                 1,
                 stage_number_fraction,
+                0,
+                color_dark,
                 0.0,
                 color_dark,
                 stage_button_text,

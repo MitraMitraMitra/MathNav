@@ -28,12 +28,16 @@ class LevelsPage(ui.Page):
             level_fraction = 1 / len(unlocked_levels)
             pos_x = 0
             pos_y = level_index * level_fraction
+            border_width_prop = 0
+            border_color = color_dark
             level_button = ui.Button(
                 screen,
                 pos_x,
                 pos_y,
                 1,
                 level_fraction,
+                border_width_prop,
+                border_color,
                 0.0,
                 color_dark,
                 level_button_font,

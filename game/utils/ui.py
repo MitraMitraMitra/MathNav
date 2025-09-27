@@ -12,6 +12,8 @@ class UIelement:
         pos_y_prop,
         width_prop,
         height_prop,
+        border_width_prop,
+        border_color,
         border_radius_prop,
         color,
         text=None,
@@ -23,6 +25,8 @@ class UIelement:
         self.pos_y = pos_y_prop * screen_height
         self.width = width_prop * screen_width
         self.height = height_prop * screen_height
+        self.border_width = int(screen_width * border_width_prop)
+        self.border_color = border_color
         self.border_radius = int(self.width * border_radius_prop)
         self.color = color
         if text is not None:
@@ -33,11 +37,19 @@ class UIelement:
             self.text = None
 
     def show(self):
-        # print(
-        #    "FOR {}, THE COORDINATES ARE {}".format(
-        #        self.text, (self.pos_x, self.pos_y, self.width, self.height)
-        #    )
-        # )
+        pygame.draw.rect(
+            self.screen,
+            self.border_color,
+            (
+                self.pos_x - self.border_width,
+                self.pos_y - self.border_width,
+                self.width + 2 * self.border_width,
+                self.height + 2 * self.border_width,
+            ),
+            width=self.border_width,
+            border_radius=self.border_radius,
+        )
+
         pygame.draw.rect(
             self.screen,
             self.color,
@@ -57,6 +69,9 @@ class UIelement:
                 ),
             )
 
+    def update_text(self, new_text):
+        self.text = new_text
+
 
 class Button(UIelement):
     def __init__(
@@ -66,6 +81,8 @@ class Button(UIelement):
         pos_y_prop,
         width_prop,
         height_prop,
+        border_width_prop,
+        border_color,
         border_radius_prop,
         color,
         text=None,
@@ -79,6 +96,8 @@ class Button(UIelement):
             pos_y_prop,
             width_prop,
             height_prop,
+            border_width_prop,
+            border_color,
             border_radius_prop,
             color,
             text,
@@ -88,10 +107,7 @@ class Button(UIelement):
         self.border_highlight_color = border_highlight_color
 
     def highlight(self):
-        # self.show()
         if self.border_highlight_width is not None:
-            # print(self.border_radius)
-            # print(self.border_highlight_width)
             pygame.draw.rect(
                 self.screen,
                 self.border_highlight_color,
@@ -176,10 +192,11 @@ class Page:
                 if self.higher_level_location is not None:
                     return self.higher_level_location
 
-            # self.handle_event(event)
-
+            else:
+                location = self.handle_event(event)
+                if location is None:
+                    return self.location
         return self.location
 
     def handle_event(self, event, button=None):
-        print("default method was used for", button.text)
         pass
