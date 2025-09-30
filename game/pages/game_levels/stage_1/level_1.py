@@ -12,7 +12,20 @@ input_field_params = {
     "border_color": constants.RED_COLOR,
     "border_radius_prop": 0.0,
     "color": constants.GRAY_COLOR,
-    "text": types.Text("", fonts.small_font, "black"),
+    "text": types.Text("", fonts.small_font, "black", "LEFT"),
+}
+
+go_button_params = {
+    "clickable": True,
+    "pos_x": 0.5,
+    "pos_y": 0.93,
+    "width_prop": 0.08,
+    "height_prop": 0.05,
+    "border_width_prop": 0.00,
+    "border_color": constants.RED_COLOR,
+    "border_radius_prop": 0.0035,
+    "color": constants.LIGHT_GREEN_COLOR,
+    "text": types.Text("GO", fonts.small_font, "black", "CENTER"),
 }
 
 
@@ -42,7 +55,20 @@ class LevelPage(ui.Page):
             input_field_params["text"],
         )
 
-        ui_elements = [self.function_input_field]
+        self.go_button = ui.Button(
+            screen,
+            go_button_params["pos_x"],
+            go_button_params["pos_y"],
+            go_button_params["width_prop"],
+            go_button_params["height_prop"],
+            go_button_params["border_width_prop"],
+            go_button_params["border_color"],
+            go_button_params["border_radius_prop"],
+            go_button_params["color"],
+            go_button_params["text"],
+        )
+
+        ui_elements = [self.function_input_field, self.go_button]
         navigation_rules = []
         level_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
         screen_width, screen_height = screen.get_width(), screen.get_height()
@@ -64,7 +90,7 @@ class LevelPage(ui.Page):
     def handle_event(self, event, ui_element=None):
         if event.type == pygame.KEYDOWN:
             if getattr(event, "unicode", ""):
-                ch = event.unicode
+                ch = event.unicode.lower()
                 if ch in constants.VALID_FORMULA_CHARACTERS:
                     self.function_input_field.update_text(
                         self.function_input_field.text + ch
