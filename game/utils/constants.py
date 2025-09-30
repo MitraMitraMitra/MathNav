@@ -10,7 +10,12 @@ WHITE_COLOR = (255, 255, 255)
 GRAY_COLOR = (237, 237, 237)
 DARKBLUE_COLOR = (0, 0, 255)
 RED_COLOR = (255, 0, 0)
-VALID_FORMULA_CHARACTERS = "xsincoe*p0123456789+-.()//"
+GREEN_COLOR = (0, 255, 0)
+LIGHT_GREEN_COLOR = (100, 255, 100)
+VALID_FORMULA_CHARACTERS = "xsincoe*p0123456789+-.()^//"
+
+# Button Highlight Types
+BLUE_HIGHLIGHT = types.HighlightBorder(0.05, DARKBLUE_COLOR)
 
 # Image files
 MENU_BACKGROUND_IMAGE = "main_menu_background.png"

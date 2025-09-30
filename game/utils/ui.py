@@ -27,12 +27,14 @@ class UIelement:
         self.height = height_prop * screen_height
         self.border_width = int(screen_width * border_width_prop)
         self.border_color = border_color
-        self.border_radius = int(self.width * border_radius_prop)
+        self.border_radius = int(screen_width * border_radius_prop)
         self.color = color
         if text is not None:
             self.text = text.text
             self.text_font = text.text_font
             self.text_color = text.text_color
+            self.text_alignment = text.text_alignment
+            self.rendered_text = self.text_font.render(self.text, True, self.text_color)
         else:
             self.text = None
 
@@ -59,18 +61,37 @@ class UIelement:
 
     def display_text(self):
         if self.text is not None:
-            rendered_text = self.text_font.render(self.text, True, self.text_color)
-            text_width, text_height = rendered_text.get_size()
-            self.screen.blit(
-                rendered_text,
-                (
-                    int(self.pos_x) + int((self.width - text_width) / 2),
-                    int(self.pos_y) + int((self.height - text_height) / 2),
-                ),
-            )
+            text_width, text_height = self.rendered_text.get_size()
+            # indentation = int(text_width /
+            if self.text_alignment == "LEFT":
+                self.screen.blit(
+                    self.rendered_text,
+                    (
+                        int(self.pos_x) + int((self.width - text_width) / 2),
+                        int(self.pos_y) + int((self.height - text_height) / 2),
+                    ),
+                )
+            elif self.text_alignment == "CENTER":
+                self.screen.blit(
+                    self.rendered_text,
+                    (
+                        int(self.pos_x) + int((self.width - text_width) / 2),
+                        int(self.pos_y) + int((self.height - text_height) / 2),
+                    ),
+                )
+
+            elif self.text_alignment == "RIGHT":
+                self.screen.blit(
+                    self.rendered_text,
+                    (
+                        int(self.pos_x) + int((self.width - text_width) / 2),
+                        int(self.pos_y) + int((self.height - text_height) / 2),
+                    ),
+                )
 
     def update_text(self, new_text):
         self.text = new_text
+        self.rendered_text = self.text_font.render(self.text, True, self.text_color)
 
 
 class Button(UIelement):
@@ -86,8 +107,7 @@ class Button(UIelement):
         border_radius_prop,
         color,
         text=None,
-        border_highlight_width_prop=None,
-        border_highlight_color=None,
+        highlight_border=None,
     ):
         super().__init__(
             screen,
@@ -102,22 +122,20 @@ class Button(UIelement):
             color,
             text,
         )
-
-        self.border_highlight_width = int(self.width * border_highlight_width_prop)
-        self.border_highlight_color = border_highlight_color
+        self.highlight_border = highlight_border
 
     def highlight(self):
-        if self.border_highlight_width is not None:
+        if self.highlight_border is not None:
             pygame.draw.rect(
                 self.screen,
-                self.border_highlight_color,
+                self.highlight_border.color,
                 (
                     self.pos_x,
                     self.pos_y,
                     self.width,
                     self.height,
                 ),
-                width=self.border_highlight_width,
+                width=int(self.width * self.highlight_border.width_prop),
                 border_radius=self.border_radius,
             )
 

@@ -34,7 +34,7 @@ class StagesPage(ui.Page):
             stage_number = unlocked_stage["stage_number"]
             stage_number_fraction = 1 / len(unlocked_stages)
             stage_button_text = types.Text(
-                "STAGE {}".format(stage_number), fonts.stage_font, "black"
+                "STAGE {}".format(stage_number), fonts.stage_font, "black", "CENTER"
             )
             pos_x = 0
             pos_y = (stage_number - 1) * stage_number_fraction
@@ -49,8 +49,7 @@ class StagesPage(ui.Page):
                 0.0,
                 color_dark,
                 stage_button_text,
-                0.05,
-                color_blue,
+                constants.BLUE_HIGHLIGHT,
             )
             ui_elements.append(stage_button)
             levels_location = types.Location("LEVELS", stage_number, None)

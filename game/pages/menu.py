@@ -31,8 +31,8 @@ menu_page = ui.Page(
 # pygame.init()
 # small_font = pygame.font.SysFont("Roboto", 30)
 
-PLAY = types.Text("PLAY", fonts.small_font, "black")
-QUIT = types.Text("QUIT", fonts.small_font, "black")
+PLAY = types.Text("PLAY", fonts.small_font, "black", "CENTER")
+QUIT = types.Text("QUIT", fonts.small_font, "black", "CENTER")
 
 
 class MenuPage(ui.Page):
@@ -48,8 +48,7 @@ class MenuPage(ui.Page):
             0.0,
             color_dark,
             PLAY,
-            0.05,
-            color_blue,
+            constants.BLUE_HIGHLIGHT,
         )
         quit_button = ui.Button(
             screen,
@@ -62,8 +61,7 @@ class MenuPage(ui.Page):
             0.0,
             color_dark,
             QUIT,
-            0.05,
-            color_blue,
+            constants.BLUE_HIGHLIGHT,
         )
         ui_elements = [play_button, quit_button]
         # stages_location = types.Location("STAGES", None, None)
