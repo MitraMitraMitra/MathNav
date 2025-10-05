@@ -176,6 +176,9 @@ class Page:
     def update(self):
         pass
 
+    def refresh(self):
+        pass
+
     def set_up(self):
         self.screen.fill(self.color)
         if self.background is not None:

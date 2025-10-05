@@ -36,6 +36,9 @@ class Game:
         if self.current_location != self.previous_location:
             if self.current_location not in self.location_and_pages:
                 self.add_page(self.current_location)
+            else:
+                page = self.location_and_pages[self.current_location]
+                page.refresh()
 
         page = self.location_and_pages[self.current_location]
 
