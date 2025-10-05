@@ -52,7 +52,7 @@ class StagesPage(ui.Page):
                 constants.BLUE_HIGHLIGHT,
             )
             ui_elements.append(stage_button)
-            levels_location = types.Location("LEVELS", stage_number, None)
+            levels_location = types.Location("LEVELS", stage_number, None, None)
             navigation_rules.append(types.NavigationRule(stage_button, levels_location))
 
         super().__init__(

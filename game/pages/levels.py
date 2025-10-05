@@ -48,18 +48,21 @@ class LevelsPage(ui.Page):
             )
             ui_elements.append(level_button)
             level_location = types.Location(
-                "GAME_LEVEL", location.stage_number, level_index + 1
+                "GAME_LEVEL", location.stage_number, unlocked_levels[level_index], None
             )
-            navigation_rules.append(types.NavigationRule(level_button, level_location))
+            loading_location = types.Location("LOADING", None, None, level_location)
+            navigation_rules.append(
+                types.NavigationRule(level_button, loading_location)
+            )
 
-            super().__init__(
-                screen,
-                color_white,
-                location,
-                ui_elements,
-                navigation_rules,
-                higher_level_location=constants.STAGES_LOCATION,
-            )
+        super().__init__(
+            screen,
+            color_white,
+            location,
+            ui_elements,
+            navigation_rules,
+            higher_level_location=constants.STAGES_LOCATION,
+        )
 
 
 """
