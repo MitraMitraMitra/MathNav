@@ -2,10 +2,10 @@ from PIL import Image, ImageDraw
 import random
 import math
 import os
-
-print(os.getcwd())
-from utils import helpers
-import os
+from utils import helpers, types
+from functions import get_function_for_level
+from screeninfo import get_monitors
+import pygame
 
 
 class Triangle:
@@ -21,72 +21,93 @@ class Triangle:
             self.height = -height
         self.orientation = orientation
         self.colour = colour
+        self.set_edge_points = []
 
-    def _get_points_on_left_side(self):
-        # Return the points on the left side of the triangle.
-        points_on_left_side = []
+    def _get_points_on_left_edge(self):
+        # Return the points on the left edge of the triangle.
+        points_on_left_edge = []
         for x in range(0, self.half_width):
             y = int(x * self.slope)
             x = int(x + self.left_corner[0])
-            points_on_left_side.append((x, y))
+            points_on_left_edge.append((x, y))
 
         # Make Y component of points positive.
         if self.orientation == "up":
             # Exclude the first point because that one is right on the bottom border of the screen,
             # and we cannot draw there.
-            points_on_left_side = [
+            points_on_left_edge = [
                 (point[0], point[1] + self.map_size[1])
-                for point in points_on_left_side
+                for point in points_on_left_edge
                 if point[1] + self.map_size[1] < self.map_size[1]
             ]
-        return points_on_left_side
+        return points_on_left_edge
 
-    def _get_points_on_right_side(self):
-        """Return the points on the right side of the triangle."""
-        points_on_right_side = []
+    def _get_points_on_right_edge(self):
+        """Return the points on the right edge of the triangle."""
+        points_on_right_edge = []
         for x in range(0, self.half_width):
             y = int(self.height - x * self.slope)
             x = int(x + self.left_corner[0] + self.half_width)
-            points_on_right_side.append((x, y))
+            points_on_right_edge.append((x, y))
 
         # Make Y component of points positive.
         if self.orientation == "up":
             # Exclude the first point because that one is right on the bottom border of the screen,
             # and we cannot draw there.
-            points_on_right_side = [
+            points_on_right_edge = [
                 (point[0], point[1] + self.map_size[1])
-                for point in points_on_right_side
+                for point in points_on_right_edge
                 if point[1] + self.map_size[1] < self.map_size[1]
             ]
-        return points_on_right_side
+        return points_on_right_edge
 
-    def check_overlap_with_trajectory(self, f, ship_radius):
+    def check_overlap_with_trajectory_using_slope(self, f, ship_radius):
         """Check if the given trajectory of a ship of a given radius
         (i.e. graph of function with a given margin)
         overlaps with the triangle.
         """
 
-        points_on_left_and_right_sides = (
-            self._get_points_on_left_side() + self._get_points_on_right_side()
+        points_on_left_and_right_edges = (
+            self._get_points_on_left_edge() + self._get_points_on_right_edge()
         )
-        # Filter out points that are outside the map.
-        points_on_left_and_right_sides = [
+        # Filter out points that are outedge the map.
+        points_on_left_and_right_edges = [
             point
-            for point in points_on_left_and_right_sides
+            for point in points_on_left_and_right_edges
             if (0 < point[0] and point[0] < self.map_size[0])
         ]
-        for point in points_on_left_and_right_sides:
-            start_x = point[0] - ship_radius
-            end_x = point[0] + ship_radius
-            if start_x < 0:
-                start_x = 0
-            if end_x + ship_radius > self.map_size[0]:
-                end_x = self.map_size[0]
-            for x in range(start_x, end_x + 1):
+        for point in points_on_left_and_right_edges:
+            start_of_function_check_subdomain = point[0] - ship_radius
+            end_of_function_check_subdomain = point[0] + ship_radius
+            if start_of_function_check_subdomain < 0:
+                start_of_function_check_subdomain = 0
+            if end_of_function_check_subdomain + ship_radius > self.map_size[0]:
+                end_of_function_check_subdomain = self.map_size[0]
+            for x in range(
+                start_of_function_check_subdomain, end_of_function_check_subdomain + 1
+            ):
                 y = int(self.map_size[1] / 2 - f(x))
                 if helpers.distance(point, (x, y)) <= ship_radius:
                     return True
+
+        self.edge_points = points_on_left_and_right_edges
         return False
+
+    def check_overlap_with_trajectory_using_points(self, f, ship_radius):
+        for edge_point in self.edge_points:
+            function_point = (
+                edge_point[0],
+                int(self.map_size[1] / 2 - f(edge_point[0])),
+            )
+            if self.orientation == "up" and function_point[1] > edge_point[1]:
+                return types.OverlapCheck(True, edge_point[0])
+            if self.orientation == "down" and function_point[1] < edge_point[1]:
+                return types.OverlapCheck(True, edge_point[0])
+            if helpers.distance(edge_point, function_point) <= ship_radius:
+                return types.OverlapCheck(True, edge_point[0])
+
+    # def set_edge_points(self, points):
+    #    self.edge_points = points
 
 
 def draw_triangle(draw_context, triangle, colour):
@@ -127,13 +148,18 @@ def generate_triangles(
                     triangle = Triangle(
                         map_size, width, left_corner, height, orientation, colour
                     )
-                    if not triangle.check_overlap_with_trajectory(f, ship_radius):
+                    function_overlaps_with_traj = (
+                        triangle.check_overlap_with_trajectory_using_slope(
+                            f, ship_radius
+                        )
+                    )
+                    if not function_overlaps_with_traj:
                         generated_valid_triangle = True
 
         if orientation == "up":
             generated_valid_triangle = False
             while not generated_valid_triangle:
-                left_corner = (random.randint(-200, map_size[0]), map_size[1])
+                left_corner = (rdgr.randint(-200, map_size[0]), map_size[1])
 
                 # It would be more likely to find a valid triangle
                 # if this line would be
@@ -143,14 +169,89 @@ def generate_triangles(
                 # close to the trajectory.
                 maximum_height = int(map_size[1] / 2 + f(left_corner[0]))
                 if maximum_height > 0.01 * map_size[1]:
-                    height = random.randint(0, maximum_height)
+                    height = rdgr.randint(0, maximum_height)
                     triangle = Triangle(
                         map_size, width, left_corner, height, orientation, colour
                     )
-                    if not triangle.check_overlap_with_trajectory(f, ship_radius):
+                    function_overlaps_with_traj = (
+                        triangle.check_overlap_with_trajectory_using_slope(
+                            f, ship_radius
+                        )
+                    )
+                    if not function_overlaps_with_traj:
                         generated_valid_triangle = True
+
         triangles.append(triangle)
     return triangles
+
+
+def set_up_level(
+    ship_radius,
+    number_of_triangles,
+    map_size,
+    level_type,
+    min_width,
+    max_width,
+    colour,
+    seed,
+):
+
+    f = get_function_for_level(level_type, map_size)
+
+    img = Image.new("RGB", (map_size[0], map_size[1]), "white")
+    pixels = img.load()
+    d = ImageDraw.Draw(img)
+
+    triangles = generate_triangles(
+        map_size,
+        f,
+        min_width,
+        max_width,
+        ship_radius,
+        number_of_triangles,
+        colour,
+        seed,
+    )
+    print("CREATED " + str(len(triangles)) + " TRIANGLES")
+
+    for triangle in triangles:
+        draw_triangle(d, triangle, colour)
+
+    # create_map.draw_triangles(d, triangle, colour)
+
+    for x in range(0, map_size[0]):
+        y = int(map_size[1] / 2 - f(x))
+        if 0 < y and y < map_size[1]:
+            pixels[x, int(map_size[1] / 2 - f(x))] = (0, 0, 0)
+
+    return img
+
+
+"""
+number_of_triangles = 250
+ship_radius = 15
+min_width = 50
+max_width = 400
+colour = (160, 100, 20)
+seed = 135
+level_type = "linear"
+pygame.init()
+w, h = pygame.display.get_desktop_sizes()[0]  # primary display
+pygame.display.quit()
+map_size = (w, h)
+
+img = set_up_level(
+    ship_radius,
+    number_of_triangles,
+    map_size,
+    level_type,
+    min_width,
+    max_width,
+    colour,
+    seed,
+)
+img.show()
+"""
 
 
 """
@@ -168,18 +269,23 @@ max_width = 400
 colour = (160, 100, 20)
 seed = 100
 
+
+def f(x):
+    return 0
+
+
 triangles = generate_triangles(
     map_size, f, min_width, max_width, ship_radius, number_of_triangles, colour, seed
 )
 print("CREATED " + str(len(triangles)) + " TRIANGLES")
 
 for triangle in triangles:
-    draw_triangle(d, triangle)
+    draw_triangle(d, triangle, (0, 0, 255))
 
 for x in range(0, map_size[0]):
     y = int(map_size[1] / 2 - f(x))
     if 0 < y and y < map_size[1]:
-        pixels[x, int(map_size[1] / 2 - f(x))] = (0, 0, 0)
+        pixels[x, y] = (0, 0, 0)
 
 img.show()
 """
