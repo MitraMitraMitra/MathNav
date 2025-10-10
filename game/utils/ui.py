@@ -176,7 +176,7 @@ class Page:
     def update(self):
         pass
 
-    def refresh(self):
+    def reload(self):
         pass
 
     def set_up(self):
