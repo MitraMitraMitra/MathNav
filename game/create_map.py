@@ -8,8 +8,135 @@ from screeninfo import get_monitors
 import pygame
 
 
+class Map:
+    def __init__(
+        self,
+        ship_radius,
+        number_of_triangles,
+        map_size,
+        level_type,
+        min_width,
+        max_width,
+        color,
+        seed=100,
+    ):
+
+        self.ship_radius = ship_radius
+        self.number_of_triangles = number_of_triangles
+        self.map_size = map_size
+        self.level_type = level_type
+        self.min_width = min_width
+        self.max_width = max_width
+        self.color = color
+        self.seed = seed
+        self.f = None
+
+    def generate_triangles(self):
+        rdgr = random.Random(self.seed)
+        triangles = []
+        while len(triangles) < self.number_of_triangles:
+            width = rdgr.randint(self.min_width, self.max_width)
+            orientation = rdgr.choice(["down", "up"])
+            if orientation == "down":
+                generated_valid_triangle = False
+                while not generated_valid_triangle:
+                    left_corner = (rdgr.randint(-200, self.map_size[0]), 0)
+
+                    # It would be more likely to find a valid triangle
+                    # if this line would be
+                    # maximum_height = int(map_size[1] / 2 - f(left_corner[0] - ship_radius))
+                    # but in this way, the distribution of generated triangles is skewed
+                    # in a way that makes it more likely that the triangle tip will be
+                    # close to the trajectory.
+                    maximum_height = int(self.map_size[1] / 2 - self.f(left_corner[0]))
+                    if maximum_height > 0.01 * self.map_size[1]:
+                        height = rdgr.randint(0, maximum_height)
+                        triangle = Triangle(
+                            self.map_size,
+                            width,
+                            left_corner,
+                            height,
+                            orientation,
+                            self.color,
+                        )
+                        function_overlaps_with_traj = (
+                            triangle.check_overlap_with_trajectory_using_slope(
+                                self.f, self.ship_radius
+                            )
+                        )
+                        if not function_overlaps_with_traj:
+                            generated_valid_triangle = True
+
+            if orientation == "up":
+                generated_valid_triangle = False
+                while not generated_valid_triangle:
+                    left_corner = (
+                        rdgr.randint(-200, self.map_size[0]),
+                        self.map_size[1],
+                    )
+
+                    # It would be more likely to find a valid triangle
+                    # if this line would be
+                    # maximum_height = int(map_size[1] / 2 + f(left_corner[0]) - ship_radius)
+                    # but in this way, the distribution of generated triangles is skewed
+                    # in a way that makes it more likely that the triangle tip will be
+                    # close to the trajectory.
+                    maximum_height = int(self.map_size[1] / 2 + self.f(left_corner[0]))
+                    if maximum_height > 0.01 * self.map_size[1]:
+                        height = rdgr.randint(0, maximum_height)
+                        triangle = Triangle(
+                            self.map_size,
+                            width,
+                            left_corner,
+                            height,
+                            orientation,
+                            self.color,
+                        )
+                        function_overlaps_with_traj = (
+                            triangle.check_overlap_with_trajectory_using_slope(
+                                self.f, self.ship_radius
+                            )
+                        )
+                        if not function_overlaps_with_traj:
+                            generated_valid_triangle = True
+
+            triangles.append(triangle)
+        return triangles
+
+    def set_up_map(self):
+
+        self.f = get_function_for_level(self.level_type, self.map_size)
+
+        img = Image.new("RGB", (self.map_size[0], self.map_size[1]), "white")
+        pixels = img.load()
+        d = ImageDraw.Draw(img)
+
+        triangles = self.generate_triangles()
+        print("CREATED " + str(len(triangles)) + " TRIANGLES")
+
+        for triangle in triangles:
+            draw_triangle(d, triangle, self.color)
+
+        # create_map.draw_triangles(d, triangle, color)
+
+        for x in range(0, self.map_size[0]):
+            y = int(self.map_size[1] / 2 - self.f(x))
+            if 0 < y and y < self.map_size[1]:
+                pixels[x, int(self.map_size[1] / 2 - self.f(x))] = (0, 0, 0)
+
+        # img.save("IMAGE.PNG")
+        mode = img.mode
+        size = img.size
+        data = img.tobytes()
+
+        # Make a pygame surface from it
+        img = pygame.image.fromstring(data, size, mode)
+
+        return img
+
+
 class Triangle:
-    def __init__(self, map_size, width, left_corner, height, orientation, colour):
+    def __init__(self, map_size, width, left_corner, height, orientation, color):
         self.map_size = map_size
         self.half_width = int(width / 2)
         self.left_corner = left_corner
@@ -20,7 +147,7 @@ class Triangle:
             self.slope = -height / self.half_width
             self.height = -height
         self.orientation = orientation
-        self.colour = colour
+        self.color = color
         self.set_edge_points = []
 
     def _get_points_on_left_edge(self):
@@ -110,7 +237,7 @@ class Triangle:
     #    self.edge_points = points
 
 
-def draw_triangle(draw_context, triangle, colour):
+def draw_triangle(draw_context, triangle, color):
     """Draw a triangle on the draw context with the given parameters."""
     left_corner = triangle.left_corner
     draw_context.polygon(
@@ -119,112 +246,8 @@ def draw_triangle(draw_context, triangle, colour):
             (left_corner[0] + 2 * triangle.half_width, left_corner[1]),
             (left_corner[0] + triangle.half_width, left_corner[1] + triangle.height),
         ],
-        fill=colour,
+        fill=color,
     )
-
-
-def generate_triangles(
-    map_size, f, min_width, max_width, ship_radius, number_of_triangles, colour, seed
-):
-    rdgr = random.Random(seed)
-    triangles = []
-    while len(triangles) < number_of_triangles:
-        width = rdgr.randint(min_width, max_width)
-        orientation = rdgr.choice(["down", "up"])
-        if orientation == "down":
-            generated_valid_triangle = False
-            while not generated_valid_triangle:
-                left_corner = (rdgr.randint(-200, map_size[0]), 0)
-
-                # It would be more likely to find a valid triangle
-                # if this line would be
-                # maximum_height = int(map_size[1] / 2 - f(left_corner[0] - ship_radius))
-                # but in this way, the distribution of generated triangles is skewed
-                # in a way that makes it more likely that the triangle tip will be
-                # close to the trajectory.
-                maximum_height = int(map_size[1] / 2 - f(left_corner[0]))
-                if maximum_height > 0.01 * map_size[1]:
-                    height = rdgr.randint(0, maximum_height)
-                    triangle = Triangle(
-                        map_size, width, left_corner, height, orientation, colour
-                    )
-                    function_overlaps_with_traj = (
-                        triangle.check_overlap_with_trajectory_using_slope(
-                            f, ship_radius
-                        )
-                    )
-                    if not function_overlaps_with_traj:
-                        generated_valid_triangle = True
-
-        if orientation == "up":
-            generated_valid_triangle = False
-            while not generated_valid_triangle:
-                left_corner = (rdgr.randint(-200, map_size[0]), map_size[1])
-
-                # It would be more likely to find a valid triangle
-                # if this line would be
-                # maximum_height = int(map_size[1] / 2 + f(left_corner[0]) - ship_radius)
-                # but in this way, the distribution of generated triangles is skewed
-                # in a way that makes it more likely that the triangle tip will be
-                # close to the trajectory.
-                maximum_height = int(map_size[1] / 2 + f(left_corner[0]))
-                if maximum_height > 0.01 * map_size[1]:
-                    height = rdgr.randint(0, maximum_height)
-                    triangle = Triangle(
-                        map_size, width, left_corner, height, orientation, colour
-                    )
-                    function_overlaps_with_traj = (
-                        triangle.check_overlap_with_trajectory_using_slope(
-                            f, ship_radius
-                        )
-                    )
-                    if not function_overlaps_with_traj:
-                        generated_valid_triangle = True
-
-        triangles.append(triangle)
-    return triangles
-
-
-def set_up_level(
-    ship_radius,
-    number_of_triangles,
-    map_size,
-    level_type,
-    min_width,
-    max_width,
-    colour,
-    seed,
-):
-
-    f = get_function_for_level(level_type, map_size)
-
-    img = Image.new("RGB", (map_size[0], map_size[1]), "white")
-    pixels = img.load()
-    d = ImageDraw.Draw(img)
-
-    triangles = generate_triangles(
-        map_size,
-        f,
-        min_width,
-        max_width,
-        ship_radius,
-        number_of_triangles,
-        colour,
-        seed,
-    )
-    print("CREATED " + str(len(triangles)) + " TRIANGLES")
-
-    for triangle in triangles:
-        draw_triangle(d, triangle, colour)
-
-    # create_map.draw_triangles(d, triangle, colour)
-
-    for x in range(0, map_size[0]):
-        y = int(map_size[1] / 2 - f(x))
-        if 0 < y and y < map_size[1]:
-            pixels[x, int(map_size[1] / 2 - f(x))] = (0, 0, 0)
-
-    return img
 
 
 """
@@ -232,7 +255,7 @@ number_of_triangles = 250
 ship_radius = 15
 min_width = 50
 max_width = 400
-colour = (160, 100, 20)
+color = (160, 100, 20)
 seed = 135
 level_type = "linear"
 pygame.init()
@@ -247,7 +270,7 @@ img = set_up_level(
     level_type,
     min_width,
     max_width,
-    colour,
+    color,
     seed,
 )
 img.show()
@@ -266,7 +289,7 @@ d = ImageDraw.Draw(img)
 ship_radius = 15
 min_width = 50
 max_width = 400
-colour = (160, 100, 20)
+color = (160, 100, 20)
 seed = 100
 
 
@@ -275,7 +298,7 @@ def f(x):
 
 
 triangles = generate_triangles(
-    map_size, f, min_width, max_width, ship_radius, number_of_triangles, colour, seed
+    map_size, f, min_width, max_width, ship_radius, number_of_triangles, color, seed
 )
 print("CREATED " + str(len(triangles)) + " TRIANGLES")
 
