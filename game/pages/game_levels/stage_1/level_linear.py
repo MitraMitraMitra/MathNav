@@ -3,29 +3,41 @@ import pygame
 from utils import helpers, types, ui, fonts, constants
 import create_map
 
+border_line_params = {
+    "clickable": False,
+    "pos_x": 0.0,
+    "pos_y": 0.94,
+    "width_prop": 1,
+    "height_prop": 0.005,
+    "border_width_prop": 0.00,
+    "border_color": constants.BLUE_COLOR,
+    "border_radius_prop": 0.0,
+    "color": constants.BLACK_COLOR,
+}
+
 input_field_params = {
     "clickable": False,
-    "pos_x": 0.03,
+    "pos_x": 0.005,
     "pos_y": 0.95,
     "width_prop": 0.45,
-    "height_prop": 0.04,
-    "border_width_prop": 0.01,
+    "height_prop": 0.045,
+    "border_width_prop": 0.005,
     "border_color": constants.BLUE_COLOR,
     "border_radius_prop": 0.0,
     "color": constants.GRAY_COLOR,
-    "text": types.Text("", fonts.small_font, "black", "LEFT"),
+    "text": types.Text("enter function", fonts.small_font, "black", "LEFT"),
 }
 
 go_button_params = {
     "clickable": True,
     "pos_x": 0.5,
-    "pos_y": 0.93,
+    "pos_y": 0.94,
     "width_prop": 0.08,
-    "height_prop": 0.05,
+    "height_prop": 0.065,
     "border_width_prop": 0.00,
     "border_color": constants.RED_COLOR,
-    "border_radius_prop": 0.0035,
-    "color": constants.LIGHT_GREEN_COLOR,
+    "border_radius_prop": 0.00,
+    "color": constants.GREEN_COLOR,
     "text": types.Text("GO", fonts.small_font, "black", "CENTER"),
 }
 
@@ -41,6 +53,19 @@ class LevelPage(ui.Page):
         width_prop = 0.5
         height_prop = 0.05
         border_radius_prop = 0.0
+
+        self.border_line = ui.UIelement(
+            screen,
+            border_line_params["clickable"],
+            border_line_params["pos_x"],
+            border_line_params["pos_y"],
+            border_line_params["width_prop"],
+            border_line_params["height_prop"],
+            border_line_params["border_width_prop"],
+            border_line_params["border_color"],
+            border_line_params["border_radius_prop"],
+            border_line_params["color"],
+        )
 
         self.function_input_field = ui.UIelement(
             screen,
@@ -69,7 +94,7 @@ class LevelPage(ui.Page):
             go_button_params["text"],
         )
 
-        ui_elements = [self.function_input_field, self.go_button]
+        ui_elements = [self.function_input_field, self.go_button, self.border_line]
         navigation_rules = []
         # level_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
         screen_width, screen_height = screen.get_width(), screen.get_height()
@@ -78,7 +103,8 @@ class LevelPage(ui.Page):
         # )
         higher_level_location = types.Location("LEVELS", 1, None, None)
 
-        level_background = self._create_map(screen_width, int(0.92 * screen_height))
+        self.map = self._create_map(screen_width, int(0.94 * screen_height))
+        self.level_background = self.map.set_up_map()
 
         super().__init__(
             screen,
@@ -86,14 +112,15 @@ class LevelPage(ui.Page):
             self.level_location,
             ui_elements,
             navigation_rules,
-            level_background,
+            self.level_background,
             higher_level_location,
         )
 
-    def refresh(self):
+    def reload(self):
         screen_width, screen_height = self.screen.get_width(), self.screen.get_height()
-        level_background = self._create_map(screen_width, int(0.92 * screen_height))
-        self.background = level_background
+        # level_background = self._create_map(screen_width, int(0.92 * screen_height))
+        # self.background = level_background
+        self.background = self.map.set_up_map()
 
     def _create_map(self, screen_width, screen_height):
         number_of_triangles = 250
@@ -106,8 +133,7 @@ class LevelPage(ui.Page):
         level_type = self.level_location.level
         # screen_width, screen_height = self.screen.get_width(), self.screen.get_height()
         map_size = (screen_width, screen_height)
-
-        img = create_map.set_up_level(
+        map = create_map.Map(
             ship_radius,
             number_of_triangles,
             map_size,
@@ -117,17 +143,7 @@ class LevelPage(ui.Page):
             colour,
             seed,
         )
-
-        # img.save("IMAGE.PNG")
-        mode = img.mode
-        size = img.size
-        data = img.tobytes()
-
-        # Make a pygame surface from it
-        level_background = pygame.image.fromstring(data, size, mode)
-        # img.show()
-
-        return level_background
+        return map
 
     """
     def _create_map(self):
