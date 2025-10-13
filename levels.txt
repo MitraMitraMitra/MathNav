@@ -11,3 +11,7 @@ STAGE 2 - WITH integral
 4. sin, cos
 STAGE 3
 A bucket-shaped rock structure is generated and the user has to launch the ship into it. His inputs are then initial velocity, angle and gravity. After every successful try, the user has to input value of the area under the trajectory, similar to the previous stage. After every wrong answer to that, the map gets reset. This is so that the player cannot pass the level by just guessing the required input values. He should use one of the SUVAT equation: s = u*t+(1/2)*a*t^2
+
+
+- check_overlap_with_trajectory should return a Result object ("Value", "PointsOnSides", bool, list).
+- when a user-given function is checked against the triangles, only the subset of PointsOnSides within the radius of the ship at that point should be considered.
