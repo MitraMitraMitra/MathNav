@@ -1,2 +1,3 @@
 *.pyc
 game/trystuff.py
+.vscode/settings.json
