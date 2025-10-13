@@ -21,3 +21,6 @@ BLUE_HIGHLIGHT = types.HighlightBorder(0.05, BLUE_COLOR)
 
 # Image files
 MENU_BACKGROUND_IMAGE = "main_menu_background.png"
+
+# Text cursor period (in frames per blink)
+TEXT_CURSOR_PERIOD = 4

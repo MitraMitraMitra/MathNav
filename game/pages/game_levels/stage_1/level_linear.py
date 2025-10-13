@@ -4,7 +4,6 @@ from utils import helpers, types, ui, fonts, constants
 import create_map
 
 border_line_params = {
-    "clickable": False,
     "pos_x": 0.0,
     "pos_y": 0.94,
     "width_prop": 1,
@@ -16,7 +15,6 @@ border_line_params = {
 }
 
 input_field_params = {
-    "clickable": False,
     "pos_x": 0.005,
     "pos_y": 0.95,
     "width_prop": 0.45,
@@ -25,11 +23,11 @@ input_field_params = {
     "border_color": constants.BLUE_COLOR,
     "border_radius_prop": 0.0,
     "color": constants.GRAY_COLOR,
-    "text": types.Text("enter function", fonts.small_font, "black", "LEFT"),
+    "text": types.Text("", fonts.small_font, "black", "LEFT"),
+    "placeholder_text": types.Text("enter function", fonts.small_font, "red", "LEFT"),
 }
 
 go_button_params = {
-    "clickable": True,
     "pos_x": 0.5,
     "pos_y": 0.94,
     "width_prop": 0.08,
@@ -47,16 +45,17 @@ class LevelPage(ui.Page):
 
         level_color = constants.WHITE_COLOR
         self.level_location = location
+        """
         clickable = False
         pos_x = 0.02
         pos_y = 0.9
         width_prop = 0.5
         height_prop = 0.05
         border_radius_prop = 0.0
+        """
 
         self.border_line = ui.UIelement(
             screen,
-            border_line_params["clickable"],
             border_line_params["pos_x"],
             border_line_params["pos_y"],
             border_line_params["width_prop"],
@@ -67,9 +66,8 @@ class LevelPage(ui.Page):
             border_line_params["color"],
         )
 
-        self.function_input_field = ui.UIelement(
+        self.function_input_field = ui.InputField(
             screen,
-            input_field_params["clickable"],
             input_field_params["pos_x"],
             input_field_params["pos_y"],
             input_field_params["width_prop"],
@@ -79,6 +77,7 @@ class LevelPage(ui.Page):
             input_field_params["border_radius_prop"],
             input_field_params["color"],
             input_field_params["text"],
+            input_field_params["placeholder_text"],
         )
 
         self.go_button = ui.Button(
@@ -189,11 +188,29 @@ class LevelPage(ui.Page):
             if getattr(event, "unicode", ""):
                 ch = event.unicode.lower()
                 if ch in constants.VALID_FORMULA_CHARACTERS:
-                    self.function_input_field.update_text(
-                        self.function_input_field.text + ch
-                    )
+                    current_text = self.function_input_field.text
+                    if current_text == self.function_input_field.placeholder_text:
+                        new_text = types.Text(
+                            ch,
+                            self.function_input_field.input_text.text_font,
+                            self.function_input_field.input_text.text_color,
+                            self.function_input_field.input_text.text_alignment,
+                        )
+                    else:
+                        new_text = types.Text(
+                            current_text.text + ch,
+                            current_text.text_font,
+                            current_text.text_color,
+                            current_text.text_alignment,
+                        )
+                    self.function_input_field.update_text(new_text)
             if event.key == pygame.K_BACKSPACE:
-                if len(self.function_input_field.text) > 0:
-                    self.function_input_field.update_text(
-                        self.function_input_field.text[0:-1]
+                current_text = self.function_input_field.text
+                if len(current_text.text) > 0:
+                    new_text = types.Text(
+                        current_text.text[0:-1],
+                        current_text.text_font,
+                        current_text.text_color,
+                        current_text.text_alignment,
                     )
+                    self.function_input_field.update_text(new_text)

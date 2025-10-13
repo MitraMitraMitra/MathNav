@@ -1,13 +1,12 @@
 import pygame
 
-# from utils import helpers
+from utils import types, constants
 
 
 class UIelement:
     def __init__(
         self,
         screen,
-        clickable,
         pos_x_prop,
         pos_y_prop,
         width_prop,
@@ -20,7 +19,6 @@ class UIelement:
     ):
         self.screen = screen
         screen_width, screen_height = screen.get_width(), screen.get_height()
-        self.clickable = clickable
         self.pos_x = pos_x_prop * screen_width
         self.pos_y = pos_y_prop * screen_height
         self.width = width_prop * screen_width
@@ -29,14 +27,22 @@ class UIelement:
         self.border_color = border_color
         self.border_radius = int(screen_width * border_radius_prop)
         self.color = color
+        self.text = text
+
         if text is not None:
+            """
             self.text = text.text
             self.text_font = text.text_font
             self.text_color = text.text_color
             self.text_alignment = text.text_alignment
-            self.rendered_text = self.text_font.render(self.text, True, self.text_color)
+            """
+            self.rendered_text = self.text.text_font.render(
+                self.text.text, True, self.text.text_color
+            )
+        """
         else:
             self.text = None
+        """
 
     def show(self):
         pygame.draw.rect(
@@ -63,7 +69,7 @@ class UIelement:
         if self.text is not None:
             text_width, text_height = self.rendered_text.get_size()
             # indentation = int(text_width /
-            if self.text_alignment == "LEFT":
+            if self.text.text_alignment == "LEFT":
                 self.screen.blit(
                     self.rendered_text,
                     (
@@ -71,7 +77,7 @@ class UIelement:
                         int(self.pos_y) + int((self.height - text_height) / 2),
                     ),
                 )
-            elif self.text_alignment == "CENTER":
+            elif self.text.text_alignment == "CENTER":
                 self.screen.blit(
                     self.rendered_text,
                     (
@@ -80,7 +86,7 @@ class UIelement:
                     ),
                 )
 
-            elif self.text_alignment == "RIGHT":
+            elif self.text.text_alignment == "RIGHT":
                 self.screen.blit(
                     self.rendered_text,
                     (
@@ -91,7 +97,15 @@ class UIelement:
 
     def update_text(self, new_text):
         self.text = new_text
-        self.rendered_text = self.text_font.render(self.text, True, self.text_color)
+        self.rendered_text = self.text.text_font.render(
+            self.text.text, True, self.text.text_color
+        )
+
+    def has_mouse_on_it(self, mouse_pos_x, mouse_pos_y):
+        if mouse_pos_x >= self.pos_x and mouse_pos_x <= self.pos_x + self.width:
+            if mouse_pos_y >= self.pos_y and mouse_pos_y <= self.pos_y + self.height:
+                return True
+        return False
 
 
 class Button(UIelement):
@@ -111,7 +125,6 @@ class Button(UIelement):
     ):
         super().__init__(
             screen,
-            True,
             pos_x_prop,
             pos_y_prop,
             width_prop,
@@ -139,11 +152,50 @@ class Button(UIelement):
                 border_radius=self.border_radius,
             )
 
-    def has_mouse_on_it(self, mouse_pos_x, mouse_pos_y):
-        if mouse_pos_x >= self.pos_x and mouse_pos_x <= self.pos_x + self.width:
-            if mouse_pos_y >= self.pos_y and mouse_pos_y <= self.pos_y + self.height:
-                return True
-        return False
+
+class InputField(UIelement):
+    def __init__(
+        self,
+        screen,
+        pos_x_prop,
+        pos_y_prop,
+        width_prop,
+        height_prop,
+        border_width_prop,
+        border_color,
+        border_radius_prop,
+        color,
+        input_text,
+        placeholder_text=None,
+    ):
+        super().__init__(
+            screen,
+            pos_x_prop,
+            pos_y_prop,
+            width_prop,
+            height_prop,
+            border_width_prop,
+            border_color,
+            border_radius_prop,
+            color,
+            input_text,
+        )
+
+        self.input_text = input_text
+        self.placeholder_text = placeholder_text
+
+        if placeholder_text is not None:
+            self.rendered_placeholder_text = self.placeholder_text.text_font.render(
+                self.placeholder_text.text, True, self.placeholder_text.text_color
+            )
+
+        self.showing_text_cursor = True
+
+    def show_placeholder(self):
+        self.update_text(self.placeholder_text)
+
+    def blink(self):
+        pass
 
 
 class LevelThumbnail(Button):
@@ -167,14 +219,24 @@ class Page:
         self.location = location
         self.ui_elements = ui_elements
         self.buttons = [
-            ui_element for ui_element in ui_elements if ui_element.clickable
+            ui_element for ui_element in ui_elements if isinstance(ui_element, Button)
+        ]
+        self.input_fields = [
+            ui_element
+            for ui_element in ui_elements
+            if isinstance(ui_element, InputField)
         ]
         self.navigation_rules = navigation_rules
         self.background = background
         self.higher_level_location = higher_level_location
+        self.clock = 0
+        self.active_input_field = None
 
     def update(self):
-        pass
+        self.clock = self.clock + 1
+        if self.active_input_field is not None:
+            if self.clock % constants.TEXT_CURSOR_PERIOD == 0:
+                self.active_input_field.blink()
 
     def reload(self):
         pass
@@ -186,6 +248,9 @@ class Page:
         for ui_element in self.ui_elements:
             ui_element.show()
             ui_element.display_text()
+        for input_field in self.input_fields:
+            if input_field.text.text == "":
+                input_field.show_placeholder()
 
     def check_for_hover(self):
         mouse = pygame.mouse.get_pos()
@@ -209,6 +274,11 @@ class Page:
                 for button in self.buttons:
                     if button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
                         self.handle_event(event, button)
+                for input_field in self.input_fields:
+                    if input_field.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
+                        self.active_input_field = input_field
+                        break
+
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.higher_level_location is not None:
                     return self.higher_level_location

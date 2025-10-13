@@ -10,7 +10,6 @@ color_blue = (0, 0, 255)
 # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
 loading_text_params = {
-    "clickable": False,
     "pos_x": 0.4,
     "pos_y": 0.4,
     "width_prop": 0.45,
@@ -28,7 +27,6 @@ class LoadingPage(ui.Page):
         print("FOR THE LOADING PAGE, LOCATION IS ", location)
         self.loading_text = ui.UIelement(
             screen,
-            loading_text_params["clickable"],
             loading_text_params["pos_x"],
             loading_text_params["pos_y"],
             loading_text_params["width_prop"],
