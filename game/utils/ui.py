@@ -6,6 +6,7 @@ from utils import types, constants
 class UIelement:
     def __init__(
         self,
+        name,
         screen,
         pos_x_prop,
         pos_y_prop,
@@ -17,6 +18,7 @@ class UIelement:
         color,
         text=None,
     ):
+        self.name = name
         self.screen = screen
         screen_width, screen_height = screen.get_width(), screen.get_height()
         self.pos_x = pos_x_prop * screen_width
@@ -111,6 +113,7 @@ class UIelement:
 class Button(UIelement):
     def __init__(
         self,
+        name,
         screen,
         pos_x_prop,
         pos_y_prop,
@@ -124,6 +127,7 @@ class Button(UIelement):
         highlight_border=None,
     ):
         super().__init__(
+            name,
             screen,
             pos_x_prop,
             pos_y_prop,
@@ -156,6 +160,7 @@ class Button(UIelement):
 class InputField(UIelement):
     def __init__(
         self,
+        name,
         screen,
         pos_x_prop,
         pos_y_prop,
@@ -169,6 +174,7 @@ class InputField(UIelement):
         placeholder_text=None,
     ):
         super().__init__(
+            name,
             screen,
             pos_x_prop,
             pos_y_prop,

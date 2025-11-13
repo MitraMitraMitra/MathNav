@@ -38,6 +38,7 @@ QUIT = types.Text("QUIT", fonts.small_font, "black", "CENTER")
 class MenuPage(ui.Page):
     def __init__(self, screen, background):
         play_button = ui.Button(
+            constants.BUTTON_PLAY,
             screen,
             0.4,
             0.425,
@@ -51,6 +52,7 @@ class MenuPage(ui.Page):
             constants.BLUE_HIGHLIGHT,
         )
         quit_button = ui.Button(
+            constants.BUTTON_QUIT,
             screen,
             0.4,
             0.575,

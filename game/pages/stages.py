@@ -38,7 +38,9 @@ class StagesPage(ui.Page):
             )
             pos_x = 0
             pos_y = (stage_number - 1) * stage_number_fraction
+            name = constants.GENERATED
             stage_button = ui.Button(
+                name,
                 screen,
                 pos_x,
                 pos_y,

@@ -1,9 +1,11 @@
 import os
 import pygame
-from utils import helpers, types, ui, fonts, constants
+from utils import types, ui, fonts, constants
 import create_map
+from evaluator import compile_safe_function
 
 border_line_params = {
+    "name": constants.TEXT_FIELD_LOADING_PAGE,
     "pos_x": 0.0,
     "pos_y": 0.94,
     "width_prop": 1,
@@ -15,6 +17,7 @@ border_line_params = {
 }
 
 input_field_params = {
+    "name": constants.INPUT_FIELD_STAGE_1,
     "pos_x": 0.005,
     "pos_y": 0.95,
     "width_prop": 0.45,
@@ -24,10 +27,16 @@ input_field_params = {
     "border_radius_prop": 0.0,
     "color": constants.GRAY_COLOR,
     "text": types.Text("", fonts.small_font, "black", "LEFT"),
-    "placeholder_text": types.Text("enter function", fonts.small_font, "red", "LEFT"),
+    "placeholder_text": types.Text(
+        "enter function here",
+        fonts.level_input_placeholder_font,
+        constants.PLACEHOLDER_BLUE_COLOR,
+        "LEFT",
+    ),
 }
 
 go_button_params = {
+    "name": constants.BUTTON_GO_GAME_LEVEL,
     "pos_x": 0.5,
     "pos_y": 0.94,
     "width_prop": 0.08,
@@ -55,6 +64,7 @@ class LevelPage(ui.Page):
         """
 
         self.border_line = ui.UIelement(
+            border_line_params["name"],
             screen,
             border_line_params["pos_x"],
             border_line_params["pos_y"],
@@ -67,6 +77,7 @@ class LevelPage(ui.Page):
         )
 
         self.function_input_field = ui.InputField(
+            input_field_params["name"],
             screen,
             input_field_params["pos_x"],
             input_field_params["pos_y"],
@@ -81,6 +92,7 @@ class LevelPage(ui.Page):
         )
 
         self.go_button = ui.Button(
+            go_button_params["name"],
             screen,
             go_button_params["pos_x"],
             go_button_params["pos_y"],
@@ -103,7 +115,7 @@ class LevelPage(ui.Page):
         higher_level_location = types.Location("LEVELS", 1, None, None)
 
         self.map = self._create_map(screen_width, int(0.94 * screen_height))
-        self.level_background = self.map.set_up_map()
+        self.initial_level_background = self.map.set_up_map()
 
         super().__init__(
             screen,
@@ -111,15 +123,15 @@ class LevelPage(ui.Page):
             self.level_location,
             ui_elements,
             navigation_rules,
-            self.level_background,
+            self.initial_level_background,
             higher_level_location,
         )
 
     def reload(self):
-        screen_width, screen_height = self.screen.get_width(), self.screen.get_height()
-        # level_background = self._create_map(screen_width, int(0.92 * screen_height))
-        # self.background = level_background
-        self.background = self.map.set_up_map()
+        """Reload the page data."""
+        # Create a new background when the level is revisited.
+        self.initial_level_background = self.map.set_up_map()
+        self.background = self.initial_level_background
 
     def _create_map(self, screen_width, screen_height):
         number_of_triangles = 250
@@ -214,3 +226,15 @@ class LevelPage(ui.Page):
                         current_text.text_alignment,
                     )
                     self.function_input_field.update_text(new_text)
+
+        if event.type == pygame.MOUSEBUTTONUP:
+            # If we get here, ui_element cannot be None,
+            # and it has to be of type Button
+            # (see Page class for details).
+            if (
+                ui_element.text is not None
+                and ui_element.text.text == constants.BUTTON_GO_GAME_LEVEL
+            ):
+                function_text = self.function_input_field.text
+                compile_safe_function
+            # if ui_element.text

@@ -33,7 +33,9 @@ class LevelsPage(ui.Page):
             pos_y = level_index * level_fraction
             border_width_prop = 0
             border_color = color_dark
+            name = constants.GENERATED
             level_button = ui.Button(
+                name,
                 screen,
                 pos_x,
                 pos_y,

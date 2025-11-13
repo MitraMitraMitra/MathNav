@@ -10,6 +10,7 @@ color_blue = (0, 0, 255)
 # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
 loading_text_params = {
+    "name": constants.TEXT_FIELD_LOADING_PAGE,
     "pos_x": 0.4,
     "pos_y": 0.4,
     "width_prop": 0.45,
@@ -26,6 +27,7 @@ class LoadingPage(ui.Page):
     def __init__(self, screen, location):
         print("FOR THE LOADING PAGE, LOCATION IS ", location)
         self.loading_text = ui.UIelement(
+            loading_text_params["name"],
             screen,
             loading_text_params["pos_x"],
             loading_text_params["pos_y"],
