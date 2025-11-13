@@ -228,13 +228,16 @@ class LevelPage(ui.Page):
                     self.function_input_field.update_text(new_text)
 
         if event.type == pygame.MOUSEBUTTONUP:
-            # If we get here, ui_element cannot be None,
-            # and it has to be of type Button
-            # (see Page class for details).
+            # If we get here, it means a button has been clicked.
+
+            # Check if GO button has been clicked.
             if (
                 ui_element.text is not None
-                and ui_element.text.text == constants.BUTTON_GO_GAME_LEVEL
+                and ui_element.name == constants.BUTTON_GO_GAME_LEVEL
             ):
-                function_text = self.function_input_field.text
-                compile_safe_function
+                function_text = self.function_input_field.text.text
+                try:
+                    input_function = compile_safe_function(function_text)
+                except ValueError as e:
+                    print("Syntax error:", e)
             # if ui_element.text
