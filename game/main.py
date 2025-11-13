@@ -143,6 +143,9 @@ level_image = None
 # pygame.display.update()
 
 menu_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
+menu_background = pygame.transform.smoothscale(
+    menu_background, (screen_width, screen_height)
+)
 
 # menu_page = MenuPage(screen)
 # stages_page = None
