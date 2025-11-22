@@ -41,6 +41,12 @@ class UIelement:
             self.rendered_text = self.text.text_font.render(
                 self.text.text, True, self.text.text_color
             )
+            self.blank_text = types.Text(
+                "",
+                self.text.text_font,
+                self.text.text_color,
+                self.text.text_alignment,
+            )
         """
         else:
             self.text = None

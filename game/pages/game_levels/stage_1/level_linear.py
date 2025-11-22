@@ -26,18 +26,31 @@ input_field_params = {
     "border_color": constants.BLUE_COLOR,
     "border_radius_prop": 0.0,
     "color": constants.GRAY_COLOR,
-    "text": types.Text("", fonts.small_font, "black", "LEFT"),
+    "text": types.Text("", fonts.small_font, "black", "CENTER"),
     "placeholder_text": types.Text(
         "enter function here",
         fonts.level_input_placeholder_font,
         constants.PLACEHOLDER_BLUE_COLOR,
-        "LEFT",
+        "CENTER",
     ),
+}
+
+error_message_field_params = {
+    "name": constants.ERROR_MESSAGE_FIELD_STAGE_1,
+    "pos_x": 0.48,
+    "pos_y": 0.95,
+    "width_prop": 0.35,
+    "height_prop": 0.045,
+    "border_width_prop": 0.001,
+    "border_color": constants.BLACK_COLOR,
+    "border_radius_prop": 0.0,
+    "color": constants.WHITE_COLOR,
+    "text": types.Text("", fonts.small_font, "red", "CENTER"),
 }
 
 go_button_params = {
     "name": constants.BUTTON_GO_GAME_LEVEL,
-    "pos_x": 0.5,
+    "pos_x": 0.85,
     "pos_y": 0.94,
     "width_prop": 0.08,
     "height_prop": 0.065,
@@ -91,6 +104,20 @@ class LevelPage(ui.Page):
             input_field_params["placeholder_text"],
         )
 
+        self.error_message_field = ui.UIelement(
+            error_message_field_params["name"],
+            screen,
+            error_message_field_params["pos_x"],
+            error_message_field_params["pos_y"],
+            error_message_field_params["width_prop"],
+            error_message_field_params["height_prop"],
+            error_message_field_params["border_width_prop"],
+            error_message_field_params["border_color"],
+            error_message_field_params["border_radius_prop"],
+            error_message_field_params["color"],
+            error_message_field_params["text"],
+        )
+
         self.go_button = ui.Button(
             go_button_params["name"],
             screen,
@@ -105,7 +132,12 @@ class LevelPage(ui.Page):
             go_button_params["text"],
         )
 
-        ui_elements = [self.function_input_field, self.go_button, self.border_line]
+        ui_elements = [
+            self.function_input_field,
+            self.error_message_field,
+            self.go_button,
+            self.border_line,
+        ]
         navigation_rules = []
         # level_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
         screen_width, screen_height = screen.get_width(), screen.get_height()
@@ -218,7 +250,10 @@ class LevelPage(ui.Page):
                     self.function_input_field.update_text(new_text)
             if event.key == pygame.K_BACKSPACE:
                 current_text = self.function_input_field.text
-                if len(current_text.text) > 0:
+                if (
+                    len(current_text.text) > 0
+                    and current_text != self.function_input_field.placeholder_text
+                ):
                     new_text = types.Text(
                         current_text.text[0:-1],
                         current_text.text_font,
@@ -238,6 +273,16 @@ class LevelPage(ui.Page):
                 function_text = self.function_input_field.text.text
                 try:
                     input_function = compile_safe_function(function_text)
+                    self.error_message_field.update_text(
+                        self.error_message_field.blank_text
+                    )
                 except ValueError as e:
-                    print("Syntax error:", e)
+                    error_message = str(e)
+                    new_text = types.Text(
+                        error_message,
+                        self.error_message_field.text.text_font,
+                        self.error_message_field.text.text_color,
+                        self.error_message_field.text.text_alignment,
+                    )
+                    self.error_message_field.update_text(new_text)
             # if ui_element.text
