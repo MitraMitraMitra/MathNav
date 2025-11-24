@@ -103,6 +103,64 @@ class Map:
             triangles.append(triangle)
         return triangles
 
+    def get_boundary_points(self, triangles):
+        lower_bound_points_unfiltered = []
+        upper_bound_points_unfiltered = []
+        for triangle in triangles:
+            if triangle.orientation == "up":
+                lower_bound_points_unfiltered = (
+                    lower_bound_points_unfiltered + triangle.edge_points
+                )
+            else:
+                upper_bound_points_unfiltered = (
+                    upper_bound_points_unfiltered + triangle.edge_points
+                )
+
+        lower_bound_points_unfiltered = sorted(
+            lower_bound_points_unfiltered, key=lambda point: point[0]
+        )
+        upper_bound_points_unfiltered = sorted(
+            upper_bound_points_unfiltered, key=lambda point: point[0]
+        )
+
+        lower_bound_points_filtered = []
+        upper_bound_points_filtered = []
+        index = 0
+        # Lower bounds.
+        while index < len(lower_bound_points_unfiltered):
+            current_x_value = lower_bound_points_unfiltered[index][0]
+            x_value = current_x_value
+            y_values = []
+            while (
+                index < len(lower_bound_points_unfiltered)
+                and x_value == current_x_value
+            ):
+                y_values.append(lower_bound_points_unfiltered[index][1])
+                x_value = lower_bound_points_unfiltered[index][0]
+                index = index + 1
+            mini_y = min(y_values)
+            if 0 < mini_y < self.map_size[1]:
+                lower_bound_points_filtered.append((current_x_value, mini_y))
+
+        index = 0
+        # Upper bounds.
+        while index < len(upper_bound_points_unfiltered):
+            current_x_value = upper_bound_points_unfiltered[index][0]
+            x_value = current_x_value
+            y_values = []
+            while (
+                index < len(upper_bound_points_unfiltered)
+                and x_value == current_x_value
+            ):
+                y_values.append(upper_bound_points_unfiltered[index][1])
+                x_value = upper_bound_points_unfiltered[index][0]
+                index = index + 1
+            maxi_y = max(y_values)
+            if 0 < maxi_y < self.map_size[1]:
+                upper_bound_points_filtered.append((current_x_value, maxi_y))
+
+        return lower_bound_points_filtered, upper_bound_points_filtered
+
     def set_up_map(self):
 
         self.f = get_function_for_level(self.level_type, self.map_size)
@@ -123,6 +181,18 @@ class Map:
             y = int(self.map_size[1] / 2 - self.f(x))
             if 0 < y and y < self.map_size[1]:
                 pixels[x, int(self.map_size[1] / 2 - self.f(x))] = (0, 0, 0)
+
+        lower_bound_points_filtered, upper_bound_points_filtered = (
+            self.get_boundary_points(triangles)
+        )
+        for point in lower_bound_points_filtered + upper_bound_points_filtered:
+            x = point[0]
+            y = point[1]
+            if 0 < x and x < self.map_size[0] and 0 < y and y < self.map_size[1]:
+                try:
+                    pixels[x, int(y - self.map_size[1])] = (255, 0, 0)
+                except:
+                    pass
 
         # img.save("IMAGE.PNG")
         mode = img.mode
@@ -148,7 +218,7 @@ class Triangle:
             self.height = -height
         self.orientation = orientation
         self.color = color
-        self.set_edge_points = []
+        self.edge_points = []
 
     def _get_points_on_left_edge(self):
         # Return the points on the left edge of the triangle.
