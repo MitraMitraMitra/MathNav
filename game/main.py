@@ -26,7 +26,9 @@ class Game:
             self.location_and_pages[page.location] = page
         first_location = list(self.location_and_pages)[0]
         self.previous_location = None
+        self.previous_page = None
         self.current_location = first_location
+        self.frame_up_to_date = False
 
     def add_page(self, location):
         new_page = get_page_at_location(self.screen, location)
@@ -40,16 +42,27 @@ class Game:
                 page = self.location_and_pages[self.current_location]
                 page.reload()
 
-        page = self.location_and_pages[self.current_location]
+            page = self.location_and_pages[self.current_location]
+            page.set_up()
+            pygame.display.update()
+            self.previous_location = self.current_location
 
-        page.update()
+        else:
+            page = self.location_and_pages[self.current_location]
 
-        self.previous_location = self.current_location
-        page.set_up()
-        page.check_for_hover()
-        events = pygame.event.get()
-        self.current_location = page.handle_events(events)
-        pygame.display.update()
+            hover_check_result = page.check_for_hover()
+
+            events = pygame.event.get()
+            event_handling_result = page.handle_events(events)
+
+            if (
+                hover_check_result.visual_state_changed
+                or event_handling_result.visual_state_changed
+            ):
+                page.set_up()
+            pygame.display.update()
+
+            self.current_location = event_handling_result.new_location
 
 
 # pygame.init()

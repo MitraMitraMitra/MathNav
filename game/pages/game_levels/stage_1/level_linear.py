@@ -248,7 +248,11 @@ class LevelPage(ui.Page):
                             current_text.text_alignment,
                         )
                     self.function_input_field.update_text(new_text)
-            if event.key == pygame.K_BACKSPACE:
+                    return types.EventHandlingResult(self.location, True)
+                else:
+                    return types.EventHandlingResult(self.location, False)
+
+            elif event.key == pygame.K_BACKSPACE:
                 current_text = self.function_input_field.text
                 if (
                     len(current_text.text) > 0
@@ -261,8 +265,11 @@ class LevelPage(ui.Page):
                         current_text.text_alignment,
                     )
                     self.function_input_field.update_text(new_text)
+                    return types.EventHandlingResult(self.location, True)
+                else:
+                    return types.EventHandlingResult(self.location, False)
 
-        if event.type == pygame.MOUSEBUTTONUP:
+        elif event.type == pygame.MOUSEBUTTONUP:
             # If we get here, it means a button has been clicked.
 
             # Check if GO button has been clicked.
@@ -276,6 +283,13 @@ class LevelPage(ui.Page):
                     self.error_message_field.update_text(
                         self.error_message_field.blank_text
                     )
+                    overlap_point = self.map.check_overlap_with_trajectory(
+                        input_function, self.map.ship_radius
+                    )
+                    if overlap_point is not None:
+                        circle_radius = 10
+                        self.map.draw_circle(overlap_point, circle_radius)
+                    self.background = self.map.draw_trajectory(input_function)
                 except ValueError as e:
                     error_message = str(e)
                     new_text = types.Text(
@@ -285,4 +299,7 @@ class LevelPage(ui.Page):
                         self.error_message_field.text.text_alignment,
                     )
                     self.error_message_field.update_text(new_text)
+                return types.EventHandlingResult(self.location, True)
+            else:
+                return types.EventHandlingResult(self.location, False)
             # if ui_element.text

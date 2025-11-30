@@ -1,6 +1,6 @@
 import pygame
 
-from utils import types, constants
+from utils import types, constants, types
 
 
 class UIelement:
@@ -243,6 +243,7 @@ class Page:
         self.higher_level_location = higher_level_location
         self.clock = 0
         self.active_input_field = None
+        self.highlighted_button = None
 
     def update(self):
         self.clock = self.clock + 1
@@ -267,12 +268,19 @@ class Page:
     def check_for_hover(self):
         mouse = pygame.mouse.get_pos()
         mouse_pos_x, mouse_pos_y = mouse[0], mouse[1]
+        found_button_name = None
         for button in self.buttons:
             if button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
                 button.highlight()
+                found_button_name = button.name
                 # Only one UI element can be hovered over at once,
                 # so no need to check more after finding one.
                 break
+        if self.highlighted_button == found_button_name:
+            return types.EventHandlingResult(self.location, False)
+        else:
+            self.highlighted_button = found_button_name
+            return types.EventHandlingResult(self.location, True)
 
     def handle_events(self, events):
         for event in events:
@@ -281,11 +289,14 @@ class Page:
                 mouse_pos_x, mouse_pos_y = mouse[0], mouse[1]
                 for navigation_rule in self.navigation_rules:
                     if navigation_rule.button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
-                        return navigation_rule.new_location
+                        return types.EventHandlingResult(
+                            navigation_rule.new_location, True
+                        )
 
                 for button in self.buttons:
                     if button.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
-                        self.handle_event(event, button)
+                        return self.handle_event(event, button)
+
                 for input_field in self.input_fields:
                     if input_field.has_mouse_on_it(mouse_pos_x, mouse_pos_y):
                         self.active_input_field = input_field
@@ -293,13 +304,13 @@ class Page:
 
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 if self.higher_level_location is not None:
-                    return self.higher_level_location
+                    return types.EventHandlingResult(self.higher_level_location, True)
 
             else:
-                location = self.handle_event(event)
-                if location is None:
-                    return self.location
-        return self.location
+                result = self.handle_event(event)
+                if result != None:
+                    return result
+        return types.EventHandlingResult(self.location, False)
 
     def handle_event(self, event, button=None):
         pass

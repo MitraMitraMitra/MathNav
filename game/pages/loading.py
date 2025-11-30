@@ -54,4 +54,4 @@ class LoadingPage(ui.Page):
     def handle_event(self, event, ui_element=None):
         if self.new_location:
             print("ABOUT TO RETURN THE LOCATION ", self.new_location)
-            return self.new_location
+            return types.EventHandlingResult(self.location, True)

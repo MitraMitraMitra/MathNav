@@ -22,7 +22,7 @@ class LevelsPage(ui.Page):
         ui_elements = []
         navigation_rules = []
         for level_index in range(0, len(unlocked_levels)):
-            level_button_font = types.Text(
+            level_button_text = types.Text(
                 unlocked_levels[level_index].upper(),
                 fonts.level_font,
                 "black",
@@ -33,7 +33,7 @@ class LevelsPage(ui.Page):
             pos_y = level_index * level_fraction
             border_width_prop = 0
             border_color = color_dark
-            name = constants.GENERATED
+            name = constants.GENERATED + "_" + level_button_text.text.upper()
             level_button = ui.Button(
                 name,
                 screen,
@@ -45,7 +45,7 @@ class LevelsPage(ui.Page):
                 border_color,
                 0.0,
                 color_dark,
-                level_button_font,
+                level_button_text,
                 constants.BLUE_HIGHLIGHT,
             )
             ui_elements.append(level_button)

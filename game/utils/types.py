@@ -5,3 +5,6 @@ HighlightBorder = namedtuple("HighlightBorder", ["width_prop", "color"])
 Location = namedtuple("Location", ["type", "stage_number", "level", "new_location"])
 NavigationRule = namedtuple("NavigationRule", ["button", "new_location"])
 OverlapCheck = namedtuple("OverlapCheck", ["value", "point"])
+EventHandlingResult = namedtuple(
+    "EventHandlingResult", ["new_location", "visual_state_changed"]
+)
