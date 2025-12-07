@@ -227,9 +227,52 @@ class LevelPage(ui.Page):
         img.show()
     """
 
+    def handle_GO_button(self):
+        function_text = self.function_input_field.text.text
+        try:
+            input_function = compile_safe_function(function_text)
+            self.error_message_field.update_text(self.error_message_field.blank_text)
+            overlap_point = self.map.check_overlap_with_trajectory(
+                input_function, self.map.ship_radius
+            )
+            if overlap_point is not None:
+                circle_radius = 10
+                self.map.draw_circle(overlap_point, circle_radius)
+            self.background = self.map.draw_trajectory(input_function)
+        except ValueError as e:
+            error_message = str(e)
+            new_text = types.Text(
+                error_message,
+                self.error_message_field.text.text_font,
+                self.error_message_field.text.text_color,
+                self.error_message_field.text.text_alignment,
+            )
+            self.error_message_field.update_text(new_text)
+        return types.EventHandlingResult(self.location, True)
+
     def handle_event(self, event, ui_element=None):
         if event.type == pygame.KEYDOWN:
-            if getattr(event, "unicode", ""):
+            if event.key == pygame.K_BACKSPACE:
+                current_text = self.function_input_field.text
+                if (
+                    len(current_text.text) > 0
+                    and current_text != self.function_input_field.placeholder_text
+                ):
+                    new_text = types.Text(
+                        current_text.text[0:-1],
+                        current_text.text_font,
+                        current_text.text_color,
+                        current_text.text_alignment,
+                    )
+                    self.function_input_field.update_text(new_text)
+                    return types.EventHandlingResult(self.location, True)
+                else:
+                    return types.EventHandlingResult(self.location, False)
+            elif event.key == pygame.K_RETURN:
+                result = self.handle_GO_button()
+                return result
+            else:
+                # getattr(event, "unicode", ""):
                 ch = event.unicode.lower()
                 if ch in constants.VALID_FORMULA_CHARACTERS:
                     current_text = self.function_input_field.text
@@ -252,23 +295,6 @@ class LevelPage(ui.Page):
                 else:
                     return types.EventHandlingResult(self.location, False)
 
-            elif event.key == pygame.K_BACKSPACE:
-                current_text = self.function_input_field.text
-                if (
-                    len(current_text.text) > 0
-                    and current_text != self.function_input_field.placeholder_text
-                ):
-                    new_text = types.Text(
-                        current_text.text[0:-1],
-                        current_text.text_font,
-                        current_text.text_color,
-                        current_text.text_alignment,
-                    )
-                    self.function_input_field.update_text(new_text)
-                    return types.EventHandlingResult(self.location, True)
-                else:
-                    return types.EventHandlingResult(self.location, False)
-
         elif event.type == pygame.MOUSEBUTTONUP:
             # If we get here, it means a button has been clicked.
 
@@ -277,29 +303,11 @@ class LevelPage(ui.Page):
                 ui_element.text is not None
                 and ui_element.name == constants.BUTTON_GO_GAME_LEVEL
             ):
-                function_text = self.function_input_field.text.text
-                try:
-                    input_function = compile_safe_function(function_text)
-                    self.error_message_field.update_text(
-                        self.error_message_field.blank_text
-                    )
-                    overlap_point = self.map.check_overlap_with_trajectory(
-                        input_function, self.map.ship_radius
-                    )
-                    if overlap_point is not None:
-                        circle_radius = 10
-                        self.map.draw_circle(overlap_point, circle_radius)
-                    self.background = self.map.draw_trajectory(input_function)
-                except ValueError as e:
-                    error_message = str(e)
-                    new_text = types.Text(
-                        error_message,
-                        self.error_message_field.text.text_font,
-                        self.error_message_field.text.text_color,
-                        self.error_message_field.text.text_alignment,
-                    )
-                    self.error_message_field.update_text(new_text)
-                return types.EventHandlingResult(self.location, True)
+                result = self.handle_GO_button()
+                return result
             else:
                 return types.EventHandlingResult(self.location, False)
+
+        else:
+            return types.EventHandlingResult(self.location, False)
             # if ui_element.text
