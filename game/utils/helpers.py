@@ -38,3 +38,18 @@ def get_game_data():
         game_data = json.load(file)
 
     return game_data
+
+
+def get_text_center_coordinates(
+    field_position, field_dimensions, text_dimensions, alignment
+):
+    return (
+        int(field_position[0]) + int((field_dimensions[0] - text_dimensions[0]) / 2),
+        int(field_position[1]) + int((field_dimensions[1] - text_dimensions[1]) / 2),
+    )
+
+
+def get_text_width(text, font):
+    rendered_text = font.render(text, True, "red")
+    width, height = rendered_text.get_size()
+    return (width, height)

@@ -25,7 +25,6 @@ loading_text_params = {
 
 class LoadingPage(ui.Page):
     def __init__(self, screen, location):
-        print("FOR THE LOADING PAGE, LOCATION IS ", location)
         self.loading_text = ui.UIelement(
             loading_text_params["name"],
             screen,

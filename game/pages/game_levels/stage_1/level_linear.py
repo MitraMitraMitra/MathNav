@@ -227,6 +227,15 @@ class LevelPage(ui.Page):
         img.show()
     """
 
+    def update(self):
+        if self.clock % constants.TEXT_CURSOR_PERIOD == 0:
+            if self.active_input_field != None:
+                self.active_input_field.cursor_visible = (
+                    not self.active_input_field.cursor_visible
+                )
+                return types.PageTickResult(self.location, True)
+            return types.PageTickResult(self.location, False)
+
     def handle_GO_button(self):
         function_text = self.function_input_field.text.text
         try:
@@ -252,11 +261,11 @@ class LevelPage(ui.Page):
 
     def handle_event(self, event, ui_element=None):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_BACKSPACE:
-                current_text = self.function_input_field.text
+            if event.key == pygame.K_BACKSPACE and self.active_input_field != None:
+                current_text = self.active_input_field.text
                 if (
                     len(current_text.text) > 0
-                    and current_text != self.function_input_field.placeholder_text
+                    and current_text != self.active_input_field.placeholder_text
                 ):
                     new_text = types.Text(
                         current_text.text[0:-1],
@@ -264,10 +273,23 @@ class LevelPage(ui.Page):
                         current_text.text_color,
                         current_text.text_alignment,
                     )
-                    self.function_input_field.update_text(new_text)
+                    self.active_input_field.update_text(new_text)
                     return types.EventHandlingResult(self.location, True)
                 else:
                     return types.EventHandlingResult(self.location, False)
+            elif event.key == pygame.K_LEFT and self.active_input_field != None:
+                if self.active_input_field.cursor_position_index > 0:
+                    self.active_input_field.cursor_position_index -= 1
+                    return types.EventHandlingResult(self.location, True)
+                return types.EventHandlingResult(self.location, False)
+            elif event.key == pygame.K_LEFT and self.active_input_field != None:
+                if self.active_input_field.cursor_position_index < len(
+                    self.active_input_field.text
+                ):
+                    self.active_input_field.cursor_position_index += 1
+                    return types.EventHandlingResult(self.location, True)
+                return types.EventHandlingResult(self.location, False)
+
             elif event.key == pygame.K_RETURN:
                 result = self.handle_GO_button()
                 return result
