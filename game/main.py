@@ -45,22 +45,19 @@ class Game:
             page = self.location_and_pages[self.current_location]
             page.set_up()
             pygame.display.update()
+
             self.previous_location = self.current_location
 
         else:
             page = self.location_and_pages[self.current_location]
-
             hover_check_result = page.check_for_hover()
 
             events = pygame.event.get()
             event_handling_result = page.handle_events(events)
 
-            page_tick_result = page.tick()
-
             if (
                 hover_check_result.visual_state_changed
                 or event_handling_result.visual_state_changed
-                or page_tick_result.visual_state_changed
             ):
                 page.set_up()
             pygame.display.update()

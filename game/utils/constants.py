@@ -15,7 +15,7 @@ PLACEHOLDER_BLUE_COLOR = (150, 150, 255)
 RED_COLOR = (255, 0, 0)
 GREEN_COLOR = (0, 255, 0)
 LIGHT_GREEN_COLOR = (100, 255, 100)
-VALID_FORMULA_CHARACTERS = "xsincoe*p0123456789+-.()^//"
+VALID_FORMULA_CHARACTERS = list("xsincoe*p0123456789+-.()^//")
 
 # Button Highlight Types
 BLUE_HIGHLIGHT = types.HighlightBorder(0.05, BLUE_COLOR)
@@ -26,7 +26,10 @@ MENU_BACKGROUND_IMAGE = "main_menu_background.png"
 # Text cursor period (in frames per blink)
 TEXT_CURSOR_PERIOD = 100
 DEFAULT_PAGE_CLOCK_PERIOD = 1000
-DEFAULT_PAGE_CLOCK_TICK = 1.5
+DEFAULT_PAGE_CLOCK_TICK = 1
+
+# Cursor width (in pixels)
+CURSOR_WIDTH = 2
 
 # UI elements names.
 TEXT_FIELD_LOADING_PAGE = "TEXT_FIELD_LOADING_PAGE"

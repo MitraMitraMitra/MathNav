@@ -228,6 +228,7 @@ class LevelPage(ui.Page):
     """
 
     def update(self):
+        return types.PageTickResult(self.location, False)
         if self.clock % constants.TEXT_CURSOR_PERIOD == 0:
             if self.active_input_field != None:
                 self.active_input_field.cursor_visible = (
@@ -241,6 +242,7 @@ class LevelPage(ui.Page):
         try:
             input_function = compile_safe_function(function_text)
             self.error_message_field.update_text(self.error_message_field.blank_text)
+            self.background = self.initial_level_background
             overlap_point = self.map.check_overlap_with_trajectory(
                 input_function, self.map.ship_radius
             )
@@ -259,64 +261,92 @@ class LevelPage(ui.Page):
             self.error_message_field.update_text(new_text)
         return types.EventHandlingResult(self.location, True)
 
+    def handle_event_BACKSPACE(self):
+        current_text = self.active_input_field.text
+        cursor_position_index = self.active_input_field.cursor_position_index
+        if (
+            len(current_text.text) > 0
+            and current_text != self.active_input_field.placeholder_text
+        ):
+            new_text = types.Text(
+                current_text.text[0:cursor_position_index]
+                + current_text.text[cursor_position_index + 1 :],
+                current_text.text_font,
+                current_text.text_color,
+                current_text.text_alignment,
+            )
+            if new_text.text == "":
+                self.active_input_field.show_placeholder()
+            else:
+                self.active_input_field.update_text(new_text)
+            self.active_input_field.cursor_position_index -= 1
+            return types.EventHandlingResult(self.location, True)
+        else:
+            return types.EventHandlingResult(self.location, False)
+
+    def handle_event_LEFT_RIGHT(self, event):
+        current_text = self.active_input_field.text
+        cursor_position_index = self.active_input_field.cursor_position_index
+        if current_text == self.active_input_field.placeholder_text:
+            return types.EventHandlingResult(self.location, False)
+        if event.key == pygame.K_LEFT:
+            if self.active_input_field.cursor_position_index > 0:
+                self.active_input_field.cursor_position_index -= 1
+                return types.EventHandlingResult(self.location, True)
+        if event.key == pygame.K_RIGHT:
+            length_of_current_text = len(self.active_input_field.text.text)
+            if (
+                self.active_input_field.cursor_position_index
+                < length_of_current_text - 1
+            ):
+                self.active_input_field.cursor_position_index += 1
+                return types.EventHandlingResult(self.location, True)
+        return types.EventHandlingResult(self.location, False)
+
+    def handle_event_OTHER_KEYS(self, event):
+        character = event.unicode.lower()
+        if character in constants.VALID_FORMULA_CHARACTERS:
+            current_text = self.function_input_field.text
+            if current_text == self.function_input_field.placeholder_text:
+                new_text = types.Text(
+                    character,
+                    self.function_input_field.input_text.text_font,
+                    self.function_input_field.input_text.text_color,
+                    self.function_input_field.input_text.text_alignment,
+                )
+            else:
+                cursor_position_index = self.active_input_field.cursor_position_index
+                new_text = types.Text(
+                    current_text.text[0 : cursor_position_index + 1]
+                    + character
+                    + current_text.text[cursor_position_index + 1 :],
+                    current_text.text_font,
+                    current_text.text_color,
+                    current_text.text_alignment,
+                )
+            self.active_input_field.cursor_position_index += 1
+            self.function_input_field.update_text(new_text)
+            return types.EventHandlingResult(self.location, True)
+        else:
+            return types.EventHandlingResult(self.location, False)
+
     def handle_event(self, event, ui_element=None):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_BACKSPACE and self.active_input_field != None:
-                current_text = self.active_input_field.text
-                if (
-                    len(current_text.text) > 0
-                    and current_text != self.active_input_field.placeholder_text
-                ):
-                    new_text = types.Text(
-                        current_text.text[0:-1],
-                        current_text.text_font,
-                        current_text.text_color,
-                        current_text.text_alignment,
-                    )
-                    self.active_input_field.update_text(new_text)
-                    return types.EventHandlingResult(self.location, True)
+            if self.active_input_field != None:
+                # Check if RETURN key was pressed.
+                if event.key == pygame.K_RETURN:
+                    result = self.handle_GO_button()
+                # Check if BACKSPACE key was pressed.
+                elif event.key == pygame.K_BACKSPACE:
+                    result = self.handle_event_BACKSPACE()
+                # Check if LEFT ARROW / RIGHT ARROW key was pressed.
+                elif event.key in [pygame.K_LEFT, pygame.K_RIGHT]:
+                    result = self.handle_event_LEFT_RIGHT(event)
                 else:
-                    return types.EventHandlingResult(self.location, False)
-            elif event.key == pygame.K_LEFT and self.active_input_field != None:
-                if self.active_input_field.cursor_position_index > 0:
-                    self.active_input_field.cursor_position_index -= 1
-                    return types.EventHandlingResult(self.location, True)
-                return types.EventHandlingResult(self.location, False)
-            elif event.key == pygame.K_LEFT and self.active_input_field != None:
-                if self.active_input_field.cursor_position_index < len(
-                    self.active_input_field.text
-                ):
-                    self.active_input_field.cursor_position_index += 1
-                    return types.EventHandlingResult(self.location, True)
-                return types.EventHandlingResult(self.location, False)
-
-            elif event.key == pygame.K_RETURN:
-                result = self.handle_GO_button()
+                    result = self.handle_event_OTHER_KEYS(event)
                 return result
             else:
-                # getattr(event, "unicode", ""):
-                ch = event.unicode.lower()
-                if ch in constants.VALID_FORMULA_CHARACTERS:
-                    current_text = self.function_input_field.text
-                    if current_text == self.function_input_field.placeholder_text:
-                        new_text = types.Text(
-                            ch,
-                            self.function_input_field.input_text.text_font,
-                            self.function_input_field.input_text.text_color,
-                            self.function_input_field.input_text.text_alignment,
-                        )
-                    else:
-                        new_text = types.Text(
-                            current_text.text + ch,
-                            current_text.text_font,
-                            current_text.text_color,
-                            current_text.text_alignment,
-                        )
-                    self.function_input_field.update_text(new_text)
-                    return types.EventHandlingResult(self.location, True)
-                else:
-                    return types.EventHandlingResult(self.location, False)
-
+                return types.EventHandlingResult(self.location, False)
         elif event.type == pygame.MOUSEBUTTONUP:
             # If we get here, it means a button has been clicked.
 

@@ -96,7 +96,6 @@ class UIelement:
         self.rendered_text = self.text.text_font.render(
             self.text.text, True, self.text.text_color
         )
-        self.cursor_position_index = len(self.text.text) - 1
 
     def has_mouse_on_it(self, mouse_pos_x, mouse_pos_y):
         if mouse_pos_x >= self.pos_x and mouse_pos_x <= self.pos_x + self.width:
@@ -183,9 +182,9 @@ class InputField(UIelement):
         )
 
         self.input_text = input_text
-        self.cursor_dimensions = helpers.get_text_width("x", input_text.text_font)
+        self.cursor_dimensions = helpers.get_text_dimensions("x", input_text.text_font)
         self.cursor_visible = False
-        self.cursor_position_index = 0
+        self.cursor_position_index = -1
         self.placeholder_text = placeholder_text
 
         if placeholder_text is not None:
@@ -197,6 +196,7 @@ class InputField(UIelement):
 
     def show_placeholder(self):
         self.update_text(self.placeholder_text)
+        self.display_text()
 
     def show_cursor(self):
         text_width, text_height = self.rendered_text.get_size()
@@ -207,10 +207,18 @@ class InputField(UIelement):
             text_dimensions,
             self.text.text_alignment,
         )
-        text_width = helpers.get_text_width(
-            self.text.text[0 : self.cursor_position_index], self.text.text_font
-        )
-        cursor_position_x = int(text_center_coordinates[0] + text_width[0])
+
+        if self.text.text != "":
+            width_of_last_letter = helpers.get_text_dimensions(
+                self.text.text[-1], self.text.text_font
+            )[0]
+            text_width_up_to_cursor = helpers.get_text_dimensions(
+                self.text.text[0 : self.cursor_position_index + 1], self.text.text_font
+            )[0]
+        else:
+            width_of_last_letter = 0
+            text_width_up_to_cursor = 0
+        cursor_position_x = int(text_center_coordinates[0] + text_width_up_to_cursor)
         cursor_position_y = text_center_coordinates[1]
         pygame.draw.rect(
             self.screen,
@@ -218,7 +226,7 @@ class InputField(UIelement):
             (
                 cursor_position_x,
                 cursor_position_y,
-                self.cursor_dimensions[0],
+                constants.CURSOR_WIDTH,
                 self.cursor_dimensions[1],
             ),
         )
@@ -257,6 +265,7 @@ class Page:
         ]
         if self.input_fields != []:
             self.active_input_field = self.input_fields[0]
+            self.active_input_field.cursor_visible = False
         else:
             self.active_input_field = None
         self.navigation_rules = navigation_rules

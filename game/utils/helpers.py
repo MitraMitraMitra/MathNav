@@ -49,7 +49,7 @@ def get_text_center_coordinates(
     )
 
 
-def get_text_width(text, font):
+def get_text_dimensions(text, font):
     rendered_text = font.render(text, True, "red")
     width, height = rendered_text.get_size()
     return (width, height)
