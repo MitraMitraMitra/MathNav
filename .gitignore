@@ -2,3 +2,5 @@
 game/trystuff.py
 .vscode/settings.json
 *.pptm
+levels.txt
+trystuff.py
