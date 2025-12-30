@@ -9,3 +9,4 @@ EventHandlingResult = namedtuple(
     "EventHandlingResult", ["new_location", "visual_state_changed"]
 )
 PageTickResult = namedtuple("PageTickResult", ["new_location", "visual_state_changed"])
+BoundaryPoint = namedtuple("BoundaryPoint", ["coordinates", "location"])

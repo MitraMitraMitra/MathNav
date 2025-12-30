@@ -21,12 +21,13 @@ class Map:
         seed=100,
     ):
 
-        self.ship_radius = ship_radius
         self.number_of_triangles = number_of_triangles
-        self.map_size = map_size
+        self.ship_radius = ship_radius
         self.level_type = level_type
         self.min_width = min_width
         self.max_width = max_width
+        self.boundary_points = []
+        self.map_size = map_size
         self.color = color
         self.seed = seed
         self.f = None
@@ -140,7 +141,9 @@ class Map:
                 index = index + 1
             mini_y = min(y_values)
             if 0 < mini_y < self.map_size[1]:
-                lower_bound_points_filtered.append((current_x_value, mini_y))
+                lower_bound_points_filtered.append(
+                    types.BoundaryPoint((current_x_value, mini_y), "lower")
+                )
 
         index = 0
         # Upper bounds.
@@ -157,9 +160,61 @@ class Map:
                 index = index + 1
             maxi_y = max(y_values)
             if 0 < maxi_y < self.map_size[1]:
-                upper_bound_points_filtered.append((current_x_value, maxi_y))
+                upper_bound_points_filtered.append(
+                    types.BoundaryPoint((current_x_value, maxi_y), "upper")
+                )
 
         return lower_bound_points_filtered, upper_bound_points_filtered
+
+    def check_overlap_with_trajectory(self, f, ship_radius):
+        for boundary_point in self.boundary_points:
+            trajectory_point = (
+                boundary_point.coordinates[0],
+                int(self.map_size[1] / 2) - f(boundary_point.coordinates[0]),
+            )
+
+            # Check if the trajectory point is inside a triangle.
+            traj_point_inside_lower_triangle = (
+                boundary_point.location == "lower"
+                and trajectory_point[1] > boundary_point.coordinates[1]
+            )
+
+            traj_point_inside_upper_triangle = (
+                boundary_point.location == "upper"
+                and trajectory_point[1] < boundary_point.coordinates[1]
+            )
+
+            if traj_point_inside_lower_triangle or traj_point_inside_upper_triangle:
+                return (
+                    trajectory_point[0],
+                    trajectory_point[1],
+                )
+
+            # Check if the trajectory point is too close to a boundary point.
+            if (
+                helpers.distance(trajectory_point, boundary_point.coordinates)
+                <= ship_radius
+            ):
+                return boundary_point.coordinates
+
+        return None
+
+    def draw_circle(self, overlap_point, circle_radius):
+        shape = [
+            (overlap_point[0] - circle_radius, overlap_point[1] - circle_radius),
+            (overlap_point[0] + circle_radius, overlap_point[1] + circle_radius),
+        ]
+        d = ImageDraw.Draw(self.img)
+        d.arc(shape, start=0, end=360, fill="blue")
+
+        mode = self.img.mode
+        size = self.img.size
+        data = self.img.tobytes()
+
+        # Make a pygame surface from it
+        img = pygame.image.fromstring(data, size, mode)
+
+        return img
 
     def set_up_map(self):
 
@@ -185,9 +240,10 @@ class Map:
         lower_bound_points_filtered, upper_bound_points_filtered = (
             self.get_boundary_points(triangles)
         )
-        for point in lower_bound_points_filtered + upper_bound_points_filtered:
-            x = point[0]
-            y = point[1]
+        self.boundary_points = lower_bound_points_filtered + upper_bound_points_filtered
+        for boundary_point in self.boundary_points:
+            x = boundary_point.coordinates[0]
+            y = boundary_point.coordinates[1]
             if 0 < x and x < self.map_size[0] and 0 < y and y < self.map_size[1]:
                 try:
                     pixels[x, int(y - self.map_size[1])] = (255, 0, 0)
@@ -195,9 +251,26 @@ class Map:
                     pass
 
         # img.save("IMAGE.PNG")
+        self.img = img
         mode = img.mode
         size = img.size
         data = img.tobytes()
+
+        # Make a pygame surface from it
+        img = pygame.image.fromstring(data, size, mode)
+
+        return img
+
+    def draw_trajectory(self, f):
+        pixels = self.img.load()
+        for x_coordinate in range(0, self.map_size[0]):
+            y_coordinate = int(self.map_size[1] / 2 - f(x_coordinate))
+            if 0 < y_coordinate and y_coordinate < self.map_size[1]:
+                pixels[x_coordinate, y_coordinate] = (0, 0, 0)
+
+        mode = self.img.mode
+        size = self.img.size
+        data = self.img.tobytes()
 
         # Make a pygame surface from it
         img = pygame.image.fromstring(data, size, mode)
