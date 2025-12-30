@@ -42,7 +42,7 @@ error_message_field_params = {
     "width_prop": 0.35,
     "height_prop": 0.045,
     "border_width_prop": 0.001,
-    "border_color": constants.BLACK_COLOR,
+    "border_color": constants.WHITE_COLOR,
     "border_radius_prop": 0.0,
     "color": constants.WHITE_COLOR,
     "text": types.Text("", fonts.small_font, "red", "CENTER"),
@@ -65,7 +65,8 @@ go_button_params = {
 class LevelPage(ui.Page):
     def __init__(self, screen, location):
 
-        level_color = constants.WHITE_COLOR
+        self.level_background_color = constants.WHITE_COLOR
+        self.map_obstacles_color = constants.STAGE_1_OBSTACLES_COLOR
         self.level_location = location
         """
         clickable = False
@@ -151,7 +152,7 @@ class LevelPage(ui.Page):
 
         super().__init__(
             screen,
-            level_color,
+            self.level_background_color,
             self.level_location,
             ui_elements,
             navigation_rules,
@@ -170,7 +171,7 @@ class LevelPage(ui.Page):
         ship_radius = 15
         min_width = 50
         max_width = 400
-        colour = (160, 100, 20)
+        colour = self.map_obstacles_color
         seed = 135
         # level_type = "linear"
         level_type = self.level_location.level

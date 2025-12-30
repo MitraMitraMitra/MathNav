@@ -5,7 +5,6 @@ from utils import helpers, types, ui, fonts, constants
 
 # level_font = pygame.font.SysFont("Roboto", 60)
 color_white = (255, 255, 255)
-color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
 # screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
@@ -32,7 +31,8 @@ class LevelsPage(ui.Page):
             pos_x = 0
             pos_y = level_index * level_fraction
             border_width_prop = 0
-            border_color = color_dark
+            border_color = constants.LIGHT_GRAY
+            fill_color = constants.LIGHT_GRAY
             name = constants.GENERATED + "_" + level_button_text.text.upper()
             level_button = ui.Button(
                 name,
@@ -44,7 +44,7 @@ class LevelsPage(ui.Page):
                 border_width_prop,
                 border_color,
                 0.0,
-                color_dark,
+                fill_color,
                 level_button_text,
                 constants.BLUE_HIGHLIGHT,
             )
