@@ -18,8 +18,9 @@ GREEN_COLOR = (0, 255, 0)
 LIGHT_GREEN_COLOR = (100, 255, 100)
 STAGE_1_OBSTACLES_COLOR = (160, 100, 20)
 
-
+# Other
 VALID_FORMULA_CHARACTERS = list("xsincoe*p0123456789+-.()^//")
+STAGE_1_SHIP_RADIUS = 15
 
 # Button Highlight Types
 BLUE_HIGHLIGHT = types.HighlightBorder(0.05, BLUE_COLOR)

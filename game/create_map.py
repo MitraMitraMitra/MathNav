@@ -166,11 +166,11 @@ class Map:
 
         return lower_bound_points_filtered, upper_bound_points_filtered
 
-    def check_overlap_with_trajectory(self, f, ship_radius):
+    def check_for_collisions(self, f, ship_radius):
         for boundary_point in self.boundary_points:
             trajectory_point = (
                 boundary_point.coordinates[0],
-                int(self.map_size[1] / 2) - f(boundary_point.coordinates[0]),
+                int(self.map_size[1] / 2 - f(boundary_point.coordinates[0])),
             )
 
             # Check if the trajectory point is inside a triangle.
@@ -185,17 +185,14 @@ class Map:
             )
 
             if traj_point_inside_lower_triangle or traj_point_inside_upper_triangle:
-                return (
-                    trajectory_point[0],
-                    trajectory_point[1],
-                )
+                return trajectory_point
 
             # Check if the trajectory point is too close to a boundary point.
             if (
                 helpers.distance(trajectory_point, boundary_point.coordinates)
                 <= ship_radius
             ):
-                return boundary_point.coordinates
+                return trajectory_point
 
         return None
 

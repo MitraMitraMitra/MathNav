@@ -1,6 +1,6 @@
 import os
 import pygame
-from utils import types, ui, fonts, constants
+from utils import constants, helpers, fonts, types, ui
 import create_map
 from evaluator import compile_safe_function
 
@@ -168,7 +168,7 @@ class LevelPage(ui.Page):
 
     def _create_map(self, screen_width, screen_height):
         number_of_triangles = 250
-        ship_radius = 15
+        ship_radius = constants.STAGE_1_SHIP_RADIUS
         min_width = 50
         max_width = 400
         colour = self.map_obstacles_color
@@ -242,15 +242,14 @@ class LevelPage(ui.Page):
         function_text = self.function_input_field.text.text
         try:
             input_function = compile_safe_function(function_text)
-            self.error_message_field.update_text(self.error_message_field.blank_text)
             self.background = self.initial_level_background
-            overlap_point = self.map.check_overlap_with_trajectory(
+            collision_point = self.map.check_for_collisions(
                 input_function, self.map.ship_radius
             )
-            if overlap_point is not None:
-                circle_radius = 10
-                self.map.draw_circle(overlap_point, circle_radius)
             self.background = self.map.draw_trajectory(input_function)
+            if collision_point is not None:
+                raise types.CollisionError(collision_point, self.map.map_size[1])
+            self.error_message_field.update_text(self.error_message_field.blank_text)
         except ValueError as e:
             error_message = str(e)
             new_text = types.Text(
@@ -259,6 +258,33 @@ class LevelPage(ui.Page):
                 self.error_message_field.text.text_color,
                 self.error_message_field.text.text_alignment,
             )
+            self.error_message_field.update_text(new_text)
+        except types.CollisionError as e:
+            error_message = str(e)
+            circle_radius = self.map.ship_radius
+            self.background = self.map.draw_circle(e.collision_point, circle_radius)
+
+            # Check if the error message would fit in the error message field
+            # with the current font.
+            current_font = self.error_message_field.text.text_font
+            if (
+                helpers.get_text_dimensions(error_message, current_font)[0]
+                > self.error_message_field.width
+            ):
+                new_text = types.Text(
+                    error_message,
+                    fonts.tiny_font,
+                    self.error_message_field.text.text_color,
+                    self.error_message_field.text.text_alignment,
+                )
+            else:
+                new_text = types.Text(
+                    error_message,
+                    self.error_message_field.default_text_font,
+                    self.error_message_field.text.text_color,
+                    self.error_message_field.text.text_alignment,
+                )
+
             self.error_message_field.update_text(new_text)
         return types.EventHandlingResult(self.location, True)
 

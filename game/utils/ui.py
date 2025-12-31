@@ -40,6 +40,9 @@ class UIelement:
             self.text_color = text.text_color
             self.text_alignment = text.text_alignment
             """
+
+            self.default_text_font = self.text.text_font
+
             self.rendered_text = self.text.text_font.render(
                 self.text.text, True, self.text.text_color
             )
@@ -93,7 +96,7 @@ class UIelement:
 
     def update_text(self, new_text):
         self.text = new_text
-        self.rendered_text = self.text.text_font.render(
+        self.rendered_text = new_text.text_font.render(
             self.text.text, True, self.text.text_color
         )
 

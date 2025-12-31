@@ -4,6 +4,7 @@ pygame.init()
 w, h = pygame.display.get_desktop_sizes()[0]  # primary display
 pygame.display.quit()
 
+tiny_font = pygame.font.SysFont("Roboto", int(h / 60))
 small_font = pygame.font.SysFont("Roboto", int(h / 40))
 stage_font = pygame.font.SysFont("Roboto", int(h / 21))
 level_font = pygame.font.SysFont("Roboto", int(h / 21))
