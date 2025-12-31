@@ -341,6 +341,7 @@ class LevelPage(ui.Page):
                     self.function_input_field.input_text.text_color,
                     self.function_input_field.input_text.text_alignment,
                 )
+                self.function_input_field.cursor_visible = True
             else:
                 cursor_position_index = self.active_input_field.cursor_position_index
                 new_text = types.Text(

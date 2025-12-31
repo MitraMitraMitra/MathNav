@@ -200,6 +200,7 @@ class InputField(UIelement):
     def show_placeholder(self):
         self.update_text(self.placeholder_text)
         self.display_text()
+        self.cursor_visible = False
 
     def show_cursor(self):
         text_width, text_height = self.rendered_text.get_size()
