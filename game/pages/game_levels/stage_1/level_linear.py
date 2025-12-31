@@ -165,6 +165,10 @@ class LevelPage(ui.Page):
         # Create a new background when the level is revisited.
         self.initial_level_background = self.map.set_up_map()
         self.background = self.initial_level_background
+        # Clear the input field.
+        self.function_input_field.show_placeholder()
+        # Clear the error message field.
+        self.error_message_field.update_text(self.error_message_field.blank_text)
 
     def _create_map(self, screen_width, screen_height):
         number_of_triangles = 250
