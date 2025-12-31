@@ -2,10 +2,11 @@ from PIL import Image, ImageDraw
 import random
 import math
 import os
-from utils import helpers, types
+from utils import constants, helpers, types
 from functions import get_function_for_level
 from screeninfo import get_monitors
 import pygame
+import copy
 
 
 class Map:
@@ -196,20 +197,28 @@ class Map:
 
         return None
 
-    def draw_circle(self, overlap_point, circle_radius):
+    def draw_circle(self, coordinates, circle_radius, color, draw_mode):
         shape = [
-            (overlap_point[0] - circle_radius, overlap_point[1] - circle_radius),
-            (overlap_point[0] + circle_radius, overlap_point[1] + circle_radius),
+            (coordinates[0] - circle_radius, coordinates[1] - circle_radius),
+            (coordinates[0] + circle_radius, coordinates[1] + circle_radius),
         ]
-        d = ImageDraw.Draw(self.img)
-        d.arc(shape, start=0, end=360, fill="blue")
 
-        mode = self.img.mode
-        size = self.img.size
-        data = self.img.tobytes()
+        if draw_mode == constants.DRAW_MODE_ON_INITIAL:
+            img = copy.deepcopy(self.initial_image)
+        if draw_mode == constants.DRAW_MODE_ON_CURRENT:
+            img = self.current_image
+
+        d = ImageDraw.Draw(img)
+        d.arc(shape, start=0, end=360, fill=color)
+
+        self.current_image = copy.deepcopy(img)
+
+        # mode = img.mode
+        # size = img.size
+        # data = img.tobytes()
 
         # Make a pygame surface from it
-        img = pygame.image.fromstring(data, size, mode)
+        # img = pygame.image.fromstring(data, size, mode)
 
         return img
 
@@ -219,20 +228,26 @@ class Map:
 
         img = Image.new("RGB", (self.map_size[0], self.map_size[1]), "white")
         pixels = img.load()
-        d = ImageDraw.Draw(img)
+        # d = ImageDraw.Draw(img)
+        self.initial_image = img
 
         triangles = self.generate_triangles()
         print("CREATED " + str(len(triangles)) + " TRIANGLES")
 
-        for triangle in triangles:
-            draw_triangle(d, triangle, self.color)
+        self.initial_image = self.draw_triangles(
+            triangles, constants.DRAW_MODE_ON_INITIAL
+        )
 
         # create_map.draw_triangles(d, triangle, color)
 
-        for x in range(0, self.map_size[0]):
-            y = int(self.map_size[1] / 2 - self.f(x))
-            if 0 < y and y < self.map_size[1]:
-                pixels[x, int(self.map_size[1] / 2 - self.f(x))] = (0, 0, 0)
+        self.initial_image = self.draw_trajectory(
+            self.f, constants.DRAW_MODE_ON_INITIAL
+        )
+
+        # for x in range(0, self.map_size[0]):
+        #    y = int(self.map_size[1] / 2 - self.f(x))
+        #    if 0 < y and y < self.map_size[1]:
+        #        pixels[x, int(self.map_size[1] / 2 - self.f(x))] = (0, 0, 0)
 
         lower_bound_points_filtered, upper_bound_points_filtered = (
             self.get_boundary_points(triangles)
@@ -247,30 +262,62 @@ class Map:
                 except:
                     pass
 
-        # img.save("IMAGE.PNG")
-        self.img = img
-        mode = img.mode
-        size = img.size
-        data = img.tobytes()
+        self.current_image = copy.deepcopy(self.initial_image)
+        # mode = self.current_image.mode
+        # size = self.current_image.size
+        # data = self.current_image.tobytes()
 
         # Make a pygame surface from it
-        img = pygame.image.fromstring(data, size, mode)
+        # img = pygame.image.fromstring(data, size, mode)
 
-        return img
+        return self.initial_image
 
-    def draw_trajectory(self, f):
-        pixels = self.img.load()
+    def draw_trajectory(self, f, draw_mode):
+        if draw_mode == constants.DRAW_MODE_ON_INITIAL:
+            img = copy.deepcopy(self.initial_image)
+        if draw_mode == constants.DRAW_MODE_ON_CURRENT:
+            img = self.current_image
+        pixels = img.load()
         for x_coordinate in range(0, self.map_size[0]):
             y_coordinate = int(self.map_size[1] / 2 - f(x_coordinate))
             if 0 < y_coordinate and y_coordinate < self.map_size[1]:
                 pixels[x_coordinate, y_coordinate] = (0, 0, 0)
 
-        mode = self.img.mode
-        size = self.img.size
-        data = self.img.tobytes()
+        self.current_image = copy.deepcopy(img)
+
+        # mode = img.mode
+        # size = img.size
+        # data = img.tobytes()
 
         # Make a pygame surface from it
-        img = pygame.image.fromstring(data, size, mode)
+        # img = pygame.image.fromstring(data, size, mode)
+
+        return img
+
+    def draw_triangles(self, triangles, draw_mode):
+        """Draw a triangle on the draw context with the given parameters."""
+        if draw_mode == constants.DRAW_MODE_ON_INITIAL:
+            img = copy.deepcopy(self.initial_image)
+        if draw_mode == constants.DRAW_MODE_ON_CURRENT:
+            img = self.current_image
+
+        draw_context = ImageDraw.Draw(img)
+
+        for triangle in triangles:
+            left_corner = triangle.left_corner
+            draw_context.polygon(
+                [
+                    (left_corner[0], left_corner[1]),
+                    (left_corner[0] + 2 * triangle.half_width, left_corner[1]),
+                    (
+                        left_corner[0] + triangle.half_width,
+                        left_corner[1] + triangle.height,
+                    ),
+                ],
+                fill=triangle.color,
+            )
+
+        self.current_image = copy.deepcopy(img)
 
         return img
 
@@ -375,19 +422,6 @@ class Triangle:
 
     # def set_edge_points(self, points):
     #    self.edge_points = points
-
-
-def draw_triangle(draw_context, triangle, color):
-    """Draw a triangle on the draw context with the given parameters."""
-    left_corner = triangle.left_corner
-    draw_context.polygon(
-        [
-            (left_corner[0], left_corner[1]),
-            (left_corner[0] + 2 * triangle.half_width, left_corner[1]),
-            (left_corner[0] + triangle.half_width, left_corner[1] + triangle.height),
-        ],
-        fill=color,
-    )
 
 
 """

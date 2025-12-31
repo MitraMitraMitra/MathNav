@@ -250,7 +250,9 @@ class LevelPage(ui.Page):
             collision_point = self.map.check_for_collisions(
                 input_function, self.map.ship_radius
             )
-            self.background = self.map.draw_trajectory(input_function)
+            self.background = self.map.draw_trajectory(
+                input_function, constants.DRAW_MODE_ON_INITIAL
+            )
             if collision_point is not None:
                 raise types.CollisionError(collision_point, self.map.map_size[1])
             self.error_message_field.update_text(self.error_message_field.blank_text)
@@ -266,7 +268,12 @@ class LevelPage(ui.Page):
         except types.CollisionError as e:
             error_message = str(e)
             circle_radius = self.map.ship_radius
-            self.background = self.map.draw_circle(e.collision_point, circle_radius)
+            self.background = self.map.draw_circle(
+                e.collision_point,
+                circle_radius,
+                constants.COLOR_COLLISION_CIRCLE,
+                constants.DRAW_MODE_ON_CURRENT,
+            )
 
             # Check if the error message would fit in the error message field
             # with the current font.

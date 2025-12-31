@@ -159,6 +159,7 @@ menu_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
 menu_background = pygame.transform.smoothscale(
     menu_background, (screen_width, screen_height)
 )
+menu_background = helpers.surface_to_pil_image(menu_background)
 
 # menu_page = MenuPage(screen)
 # stages_page = None

@@ -296,7 +296,8 @@ class Page:
     def set_up(self):
         self.screen.fill(self.color)
         if self.background is not None:
-            self.screen.blit(self.background, (0, 0))
+            surface = helpers.pil_image_to_surface(self.background)
+            self.screen.blit(surface, (0, 0))
         for ui_element in self.ui_elements:
             ui_element.show()
             ui_element.display_text()

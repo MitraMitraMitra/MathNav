@@ -2,6 +2,7 @@ import math
 import os
 import pygame
 import json
+from PIL import Image
 
 
 def distance(point_a, point_b):
@@ -53,3 +54,17 @@ def get_text_dimensions(text, font):
     rendered_text = font.render(text, True, "red")
     width, height = rendered_text.get_size()
     return (width, height)
+
+
+def surface_to_pil_image(surface):
+    surface = surface.convert_alpha()
+    data = pygame.image.tostring(surface, "RGBA")
+    return Image.frombytes("RGBA", surface.get_size(), data)
+
+
+def pil_image_to_surface(image):
+    mode = image.mode
+    size = image.size
+    data = image.tobytes()
+
+    return pygame.image.fromstring(data, size, mode)
