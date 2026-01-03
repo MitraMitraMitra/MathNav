@@ -256,6 +256,7 @@ class LevelPage(ui.Page):
             if collision_point is not None:
                 raise types.CollisionError(collision_point, self.map.map_size[1])
             self.error_message_field.update_text(self.error_message_field.blank_text)
+            self.start_fading_to_white()
         except ValueError as e:
             error_message = str(e)
             new_text = types.Text(

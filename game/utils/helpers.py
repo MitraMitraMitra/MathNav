@@ -68,3 +68,9 @@ def pil_image_to_surface(image):
     data = image.tobytes()
 
     return pygame.image.fromstring(data, size, mode)
+
+
+def set_opacity(img, opacity):
+    img = img.convert("RGBA")
+    img.putalpha(opacity)
+    return img
