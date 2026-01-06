@@ -278,8 +278,7 @@ class Page:
         self.clock = 0
         self.last_update = time.time()
         self.highlighted_button = None
-        self.fading_to_white = False
-        self.current_background_opacity = 255
+        self.animation_currently_running = None
 
     def tick(self):
         current_time = time.time()
@@ -327,28 +326,12 @@ class Page:
             self.highlighted_button = found_button_name
             return types.EventHandlingResult(self.location, True)
 
-    def start_fading_to_white(self):
-        self.fading_to_white = True
-        img = helpers.set_opacity(self.background, self.current_background_opacity)
-        self.background = img
-
-    def check_if_currently_fading(self):
-        if self.fading_to_white:
-            if self.current_background_opacity > constants.END_FADE_OPACITY:
-                self.current_background_opacity -= constants.FADE_OPACITY_STEP
-                self.background = helpers.set_opacity(
-                    self.background, self.current_background_opacity
-                )
-                return types.EventHandlingResult(self.location, True)
-            else:
-                self.fading_to_white = False
-                self.current_background_opacity = 255
-        return types.EventHandlingResult(self.location, False)
-
     def handle_events(self, events):
-        result = self.check_if_currently_fading()
-        if result.visual_state_changed:
-            return result
+        if self.animation_currently_running is not None:
+            self.background = self.animation_currently_running.draw_next_frame()
+            if self.animation_currently_running.finished_running:
+                self.animation_currently_running = None
+            return types.EventHandlingResult(self.location, True)
         for event in events:
             if event.type == pygame.MOUSEBUTTONUP:
                 mouse = pygame.mouse.get_pos()

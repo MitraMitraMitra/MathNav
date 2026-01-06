@@ -1,6 +1,6 @@
 import os
 import pygame
-from utils import constants, helpers, fonts, types, ui
+from utils import animations, constants, helpers, fonts, types, ui
 import create_map
 from evaluator import compile_safe_function
 
@@ -256,7 +256,24 @@ class LevelPage(ui.Page):
             if collision_point is not None:
                 raise types.CollisionError(collision_point, self.map.map_size[1])
             self.error_message_field.update_text(self.error_message_field.blank_text)
-            self.start_fading_to_white()
+
+            spaceship_animation = animations.MoveSpaceship(
+                self.background,
+                constants.LIGHT_BLUE_COLOR,
+                self.map.ship_radius,
+                input_function,
+                5,
+            )
+            fade_to_white_animation = self.animation_currently_running = (
+                animations.FadeToColorAnimation(
+                    self.background, constants.WHITE_COLOR, 5
+                )
+            )
+            animation = animations.Animation(
+                [spaceship_animation, fade_to_white_animation]
+            )
+            self.animation_currently_running = animation
+
         except ValueError as e:
             error_message = str(e)
             new_text = types.Text(
