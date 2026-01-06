@@ -226,7 +226,9 @@ class Map:
 
         self.f = get_function_for_level(self.level_type, self.map_size)
 
-        img = Image.new("RGB", (self.map_size[0], self.map_size[1]), "white")
+        img = Image.new(
+            "RGBA", (self.map_size[0], self.map_size[1]), constants.WHITE_COLOR
+        )
         pixels = img.load()
         # d = ImageDraw.Draw(img)
         self.initial_image = img
