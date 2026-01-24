@@ -1,6 +1,6 @@
 import pygame
 import time
-from utils import helpers, constants, types
+from . import helpers, constants, types
 
 
 class UIelement:
