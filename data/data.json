@@ -6,7 +6,8 @@
                 "linear",
                 "polynomial",
                 "trigonometric"
-            ]
+            ],
+            "number_of_sublevels": 3
         },
         {
             "stage_number": 2,
@@ -14,7 +15,8 @@
                 "linear integral",
                 "polynomial integral",
                 "trigonometric integral"
-            ]
+            ],
+            "number_of_sublevels": 3
         }
     ]
 }
