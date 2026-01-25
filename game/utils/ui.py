@@ -95,6 +95,14 @@ class UIelement:
             )
 
     def update_text(self, new_text):
+        if isinstance(new_text, str):
+            new_text = types.Text(
+                new_text,
+                self.text.text_font,
+                self.text.text_color,
+                self.text.text_alignment,
+            )
+
         self.text = new_text
         self.rendered_text = new_text.text_font.render(
             self.text.text, True, self.text.text_color
@@ -326,12 +334,23 @@ class Page:
             self.highlighted_button = found_button_name
             return types.EventHandlingResult(self.location, True)
 
+    def check_if_location_should_change(self):
+        return self.location
+
     def handle_events(self, events):
         if self.animation_currently_running is not None:
             self.background = self.animation_currently_running.draw_next_frame()
             if self.animation_currently_running.finished_running:
                 self.animation_currently_running = None
+                return self.update()
             return types.EventHandlingResult(self.location, True)
+
+        """
+        new_location = self.check_if_location_should_change()
+        if new_location != self.location:
+            return types.EventHandlingResult(self.location, True)
+        """
+
         for event in events:
             if event.type == pygame.MOUSEBUTTONUP:
                 mouse = pygame.mouse.get_pos()

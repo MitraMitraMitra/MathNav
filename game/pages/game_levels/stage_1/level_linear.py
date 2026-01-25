@@ -61,6 +61,19 @@ go_button_params = {
     "text": types.Text("GO", fonts.small_font, "black", "CENTER"),
 }
 
+sublevel_indicator_field_params = {
+    "name": constants.SUBLEVEL_INDICATOR_FIELD_STAGE_1,
+    "pos_x": 0.93,
+    "pos_y": 0.95,
+    "width_prop": 0.07,
+    "height_prop": 0.045,
+    "border_width_prop": 0,
+    "border_color": constants.WHITE_COLOR,
+    "border_radius_prop": 0.0,
+    "color": constants.WHITE_COLOR,
+    "text": types.Text("1/3", fonts.medium_font, constants.DARK_GRAY_COLOR, "CENTER"),
+}
+
 
 class LevelPage(ui.Page):
     def __init__(self, screen, location):
@@ -68,6 +81,11 @@ class LevelPage(ui.Page):
         self.level_background_color = constants.WHITE_COLOR
         self.map_obstacles_color = constants.STAGE_1_OBSTACLES_COLOR
         self.level_location = location
+        game_data = helpers.get_game_data()
+        self.number_of_sublevels = game_data["unlocked_stages"][
+            self.level_location.stage_number - 1
+        ]["number_of_sublevels"]
+        self.current_sublevel = 1
         """
         clickable = False
         pos_x = 0.02
@@ -133,21 +151,36 @@ class LevelPage(ui.Page):
             go_button_params["text"],
         )
 
+        self.sublevel_indicator_field = ui.UIelement(
+            sublevel_indicator_field_params["name"],
+            screen,
+            sublevel_indicator_field_params["pos_x"],
+            sublevel_indicator_field_params["pos_y"],
+            sublevel_indicator_field_params["width_prop"],
+            sublevel_indicator_field_params["height_prop"],
+            sublevel_indicator_field_params["border_width_prop"],
+            sublevel_indicator_field_params["border_color"],
+            sublevel_indicator_field_params["border_radius_prop"],
+            sublevel_indicator_field_params["color"],
+            sublevel_indicator_field_params["text"],
+        )
+
         ui_elements = [
             self.function_input_field,
             self.error_message_field,
             self.go_button,
+            self.sublevel_indicator_field,
             self.border_line,
         ]
         navigation_rules = []
         # level_background = helpers.get_image(constants.MENU_BACKGROUND_IMAGE)
-        screen_width, screen_height = screen.get_width(), screen.get_height()
+        self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
         # level_background = pygame.transform.scale(
         #    level_background, (screen_width, 0.92 * screen_height)
         # )
-        higher_level_location = types.Location("LEVELS", 1, None, None)
+        self.higher_level_location = types.Location("LEVELS", 1, None, None)
 
-        self.map = self._create_map(screen_width, int(0.94 * screen_height))
+        self.map = self._create_map(self.screen_width, int(0.94 * self.screen_height))
         self.initial_level_background = self.map.set_up_map()
 
         super().__init__(
@@ -157,7 +190,7 @@ class LevelPage(ui.Page):
             ui_elements,
             navigation_rules,
             self.initial_level_background,
-            higher_level_location,
+            self.higher_level_location,
         )
 
     def reload(self):
@@ -169,6 +202,11 @@ class LevelPage(ui.Page):
         self.function_input_field.show_placeholder()
         # Clear the error message field.
         self.error_message_field.update_text(self.error_message_field.blank_text)
+        # Reset the sublevel number.
+        self.current_sublevel = 1
+        self.sublevel_indicator_field.update_text(
+            "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
+        )
 
     def _create_map(self, screen_width, screen_height):
         number_of_triangles = 250
@@ -232,6 +270,7 @@ class LevelPage(ui.Page):
         img.show()
     """
 
+    """
     def update(self):
         return types.PageTickResult(self.location, False)
         if self.clock % constants.TEXT_CURSOR_PERIOD == 0:
@@ -241,6 +280,28 @@ class LevelPage(ui.Page):
                 )
                 return types.PageTickResult(self.location, True)
             return types.PageTickResult(self.location, False)
+    """
+
+    def update(self):
+        if self.current_sublevel < self.number_of_sublevels:
+            self.current_sublevel += 1
+            self.sublevel_indicator_field.update_text(
+                "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
+            )
+            self.map = self._create_map(
+                self.screen_width, int(0.94 * self.screen_height)
+            )
+            self.initial_level_background = self.map.set_up_map()
+            return types.EventHandlingResult(self.location, True)
+
+        else:
+            return types.EventHandlingResult(self.higher_level_location, True)
+
+    """
+    def check_if_location_should_change(self):
+        if self.current_sublevel == self.number_of_sublevels:
+            self.location = self.higher_level_location
+    """
 
     def handle_GO_button(self):
         function_text = self.function_input_field.text.text
@@ -264,15 +325,20 @@ class LevelPage(ui.Page):
                 input_function,
                 5,
             )
-            fade_to_white_animation = self.animation_currently_running = (
-                animations.FadeToColorAnimation(
-                    self.background, constants.WHITE_COLOR, 5
+
+            if self.current_sublevel < self.number_of_sublevels:
+                self.animation_currently_running = spaceship_animation
+
+            else:
+                fade_to_white_animation = self.animation_currently_running = (
+                    animations.FadeToColorAnimation(
+                        self.background, constants.WHITE_COLOR, 5
+                    )
                 )
-            )
-            animation = animations.Animation(
-                [spaceship_animation, fade_to_white_animation]
-            )
-            self.animation_currently_running = animation
+                animation = animations.Animation(
+                    [spaceship_animation, fade_to_white_animation]
+                )
+                self.animation_currently_running = animation
 
         except ValueError as e:
             error_message = str(e)
