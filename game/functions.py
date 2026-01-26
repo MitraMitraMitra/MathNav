@@ -17,9 +17,15 @@ def get_function_for_level(level, map_size):
         while abs(slope) <= 0.1:
             slope = random.uniform(-1, 1)
         intercept = random.randint(-int(0.3 * map_size[1]), int(0.3 * map_size[1]))
+        slope, intercept = 0.5, -30
 
         def f(x):
             return slope * x + intercept
+
+    elif level == "polynomial":
+
+        def f(x):
+            return x**2 + 2 * x + 1
 
     elif level == "sin":
 
