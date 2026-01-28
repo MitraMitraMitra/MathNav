@@ -70,7 +70,7 @@ sublevel_indicator_field_params = {
     "border_color": constants.WHITE_COLOR,
     "border_radius_prop": 0.0,
     "color": constants.WHITE_COLOR,
-    "text": types.Text("1/3", fonts.medium_font, constants.DARK_GRAY_COLOR, "CENTER"),
+    "text": types.Text("1/3", fonts.medium_font, constants.BLACK_COLOR, "CENTER"),
 }
 
 
