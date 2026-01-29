@@ -251,7 +251,6 @@ class Stage1Level(ui.Page):
                 constants.LIGHT_BLUE_COLOR,
                 self.map.ship_radius,
                 input_function,
-                5,
             )
 
             if self.current_sublevel < self.number_of_sublevels:

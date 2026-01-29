@@ -39,7 +39,7 @@ class FadeToColorAnimation(Animation):
 
 class MoveSpaceship(Animation):
 
-    def __init__(self, initial_image, spaceship_color, spaceship_radius, f, step):
+    def __init__(self, initial_image, spaceship_color, spaceship_radius, f):
         self.initial_image = initial_image
         self.frame_dimensions = types.ImageDimensions(
             initial_image.size[0], initial_image.size[1]
@@ -47,7 +47,7 @@ class MoveSpaceship(Animation):
         self.spaceship_color = spaceship_color
         self.spaceship_radius = spaceship_radius
         self.f = f
-        self.step = step
+        self.step = max(5, int(0.006 * initial_image.size[0]))
         self.current_x_coordinate = 0
         self.end_x_coordinate = self.frame_dimensions.width + self.spaceship_radius
         self.last_frame = None
