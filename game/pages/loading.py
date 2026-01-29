@@ -4,22 +4,23 @@ color_white = (255, 255, 255)
 color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
 
-loading_text_params = {
-    "name": constants.TEXT_FIELD_LOADING_PAGE,
-    "pos_x": 0.4,
-    "pos_y": 0.4,
-    "width_prop": 0.45,
-    "height_prop": 0.04,
-    "border_width_prop": 0.01,
-    "border_color": constants.BLUE_COLOR,
-    "border_radius_prop": 0.0,
-    "color": constants.GRAY_COLOR,
-    "text": types.Text("LOADING...", fonts.small_font, "black", "LEFT"),
-}
-
 
 class LoadingPage(ui.Page):
     def __init__(self, screen, location):
+
+        loading_text_params = {
+            "name": constants.TEXT_FIELD_LOADING_PAGE,
+            "pos_x": 0.4,
+            "pos_y": 0.4,
+            "width_prop": 0.45,
+            "height_prop": 0.04,
+            "border_width_prop": 0.01,
+            "border_color": constants.BLUE_COLOR,
+            "border_radius_prop": 0.0,
+            "color": constants.GRAY_COLOR,
+            "text": types.Text("LOADING...", fonts.small_font, "black", "LEFT"),
+        }
+
         self.loading_text = ui.UIelement(
             loading_text_params["name"],
             screen,

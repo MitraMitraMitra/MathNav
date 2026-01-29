@@ -5,9 +5,10 @@ from game.utils import fonts, types
 import pygame
 
 # Prepare UIelement object.
+desktop_w, desktop_h = pygame.display.get_desktop_sizes()[0]
 test_parameters = {
     "name": "test ui element",
-    "screen": pygame.display.set_mode((0, 0), pygame.FULLSCREEN),
+    "screen": pygame.display.set_mode((desktop_w, desktop_h), pygame.FULLSCREEN),
     "pos_x_prop": 0.4,
     "pos_y_prop": 0.5,
     "width_prop": 0.2,

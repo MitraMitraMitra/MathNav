@@ -1,11 +1,27 @@
-from screeninfo import get_monitors
-from pygame import *
+import ctypes
+
+try:
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)  # per-monitor DPI aware
+except Exception:
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()  # fallback
+    except Exception:
+        pass
+
 import pygame
+
+pygame.init()
+
+desktop_w, desktop_h = pygame.display.get_desktop_sizes()[0]
+screen = pygame.display.set_mode((desktop_w, desktop_h), pygame.FULLSCREEN)
+screen_width, screen_height = screen.get_width(), screen.get_height()
+
 from pages import MenuPage, StagesPage
-
-from utils import helpers, constants
-
 from pages import get_page_at_location
+from utils import constants, fonts, helpers
+
+screen_w, screen_h = screen.get_size()
+fonts.init_fonts(screen_h)
 
 
 class Game:
@@ -56,10 +72,6 @@ class Game:
             self.current_location = event_handling_result.new_location
 
 
-# Set up the drawing window
-screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-
-screen_width, screen_height = screen.get_width(), screen.get_height()
 location = constants.MENU_LOCATION
 
 level_image = None

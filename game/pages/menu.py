@@ -1,19 +1,18 @@
 import pygame
 from utils import types, ui, fonts, constants
 
-screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 color_black = (0, 0, 0)
 color_white = (255, 255, 255)
 color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
 
 
-PLAY = types.Text("PLAY", fonts.small_font, "black", "CENTER")
-QUIT = types.Text("QUIT", fonts.small_font, "black", "CENTER")
-
-
 class MenuPage(ui.Page):
     def __init__(self, screen, background):
+
+        PLAY = types.Text("PLAY", fonts.small_font, "black", "CENTER")
+        QUIT = types.Text("QUIT", fonts.small_font, "black", "CENTER")
+
         play_button = ui.Button(
             constants.BUTTON_PLAY,
             screen,
