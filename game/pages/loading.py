@@ -1,13 +1,8 @@
-import os
-import pygame
-from utils import helpers, types, ui, fonts, constants
+from utils import types, ui, fonts, constants
 
-
-# level_font = pygame.font.SysFont("Roboto", 60)
 color_white = (255, 255, 255)
 color_dark = (237, 237, 237)
 color_blue = (0, 0, 255)
-# screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
 loading_text_params = {
     "name": constants.TEXT_FIELD_LOADING_PAGE,
