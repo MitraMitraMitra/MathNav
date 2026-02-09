@@ -27,7 +27,7 @@ input_field_params = {
     "color": constants.GRAY_COLOR,
     "text": types.Text("", fonts.small_font, "black", "CENTER"),
     "placeholder_text": types.Text(
-        "enter function here",
+        "enter function, then press ENTER",
         fonts.level_input_placeholder_font,
         constants.PLACEHOLDER_BLUE_COLOR,
         "CENTER",
@@ -46,20 +46,6 @@ error_message_field_params = {
     "color": constants.WHITE_COLOR,
     "text": types.Text("", fonts.small_font, "red", "CENTER"),
 }
-
-go_button_params = {
-    "name": constants.BUTTON_GO_GAME_LEVEL,
-    "pos_x": 0.85,
-    "pos_y": 0.94,
-    "width_prop": 0.08,
-    "height_prop": 0.065,
-    "border_width_prop": 0.00,
-    "border_color": constants.RED_COLOR,
-    "border_radius_prop": 0.00,
-    "color": constants.GREEN_COLOR,
-    "text": types.Text("GO", fonts.small_font, "black", "CENTER"),
-}
-
 sublevel_indicator_field_params = {
     "name": constants.SUBLEVEL_INDICATOR_FIELD_STAGE_1,
     "pos_x": 0.93,
@@ -128,20 +114,6 @@ class Stage1Level(ui.Page):
             error_message_field_params["text"],
         )
 
-        self.go_button = ui.Button(
-            go_button_params["name"],
-            screen,
-            go_button_params["pos_x"],
-            go_button_params["pos_y"],
-            go_button_params["width_prop"],
-            go_button_params["height_prop"],
-            go_button_params["border_width_prop"],
-            go_button_params["border_color"],
-            go_button_params["border_radius_prop"],
-            go_button_params["color"],
-            go_button_params["text"],
-        )
-
         self.sublevel_indicator_field = ui.UIelement(
             sublevel_indicator_field_params["name"],
             screen,
@@ -159,7 +131,6 @@ class Stage1Level(ui.Page):
         ui_elements = [
             self.function_input_field,
             self.error_message_field,
-            self.go_button,
             self.sublevel_indicator_field,
             self.border_line,
         ]
@@ -231,7 +202,7 @@ class Stage1Level(ui.Page):
         else:
             return types.EventHandlingResult(self.higher_level_location, True)
 
-    def handle_GO_button(self):
+    def handle_event_ENTER_KEY(self):
         function_text = self.function_input_field.text.text
         try:
             input_function = compile_safe_function(function_text)
@@ -385,7 +356,7 @@ class Stage1Level(ui.Page):
             if self.active_input_field != None:
                 # Check if RETURN key was pressed.
                 if event.key == pygame.K_RETURN:
-                    result = self.handle_GO_button()
+                    result = self.handle_event_ENTER_KEY()
                 # Check if BACKSPACE key was pressed.
                 elif event.key == pygame.K_BACKSPACE:
                     result = self.handle_event_BACKSPACE()
@@ -397,18 +368,5 @@ class Stage1Level(ui.Page):
                 return result
             else:
                 return types.EventHandlingResult(self.location, False)
-        elif event.type == pygame.MOUSEBUTTONUP:
-            # If we get here, it means a button has been clicked.
-
-            # Check if GO button has been clicked.
-            if (
-                ui_element.text is not None
-                and ui_element.name == constants.BUTTON_GO_GAME_LEVEL
-            ):
-                result = self.handle_GO_button()
-                return result
-            else:
-                return types.EventHandlingResult(self.location, False)
-
         else:
             return types.EventHandlingResult(self.location, False)
