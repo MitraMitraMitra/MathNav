@@ -3,18 +3,20 @@
         {
             "stage_number": 1,
             "unlocked_levels": [
+                "constant",
                 "linear",
-                "polynomial",
-                "trigonometric"
+                "trigonometric",
+                "polynomial"
             ],
             "number_of_sublevels": 3
         },
         {
             "stage_number": 2,
             "unlocked_levels": [
+                "constant",
                 "linear integral",
-                "polynomial integral",
-                "trigonometric integral"
+                "trigonometric integral",
+                "polynomial integral"
             ],
             "number_of_sublevels": 3
         }
