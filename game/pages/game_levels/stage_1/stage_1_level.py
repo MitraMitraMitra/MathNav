@@ -3,7 +3,19 @@ from utils import animations, constants, helpers, fonts, types, ui
 import create_map
 from evaluator import compile_safe_function
 
-border_line_params = {
+border_line_1_params = {
+    "name": constants.TEXT_FIELD_LOADING_PAGE,
+    "pos_x": 0.0,
+    "pos_y": 0.91,
+    "width_prop": 1,
+    "height_prop": 0.005,
+    "border_width_prop": 0.00,
+    "border_color": constants.BLUE_COLOR,
+    "border_radius_prop": 0.0,
+    "color": constants.BLACK_COLOR,
+}
+
+border_line_2_params = {
     "name": constants.TEXT_FIELD_LOADING_PAGE,
     "pos_x": 0.0,
     "pos_y": 0.94,
@@ -19,7 +31,7 @@ input_field_params = {
     "name": constants.INPUT_FIELD_STAGE_1,
     "pos_x": 0.005,
     "pos_y": 0.95,
-    "width_prop": 0.45,
+    "width_prop": 0.92,
     "height_prop": 0.045,
     "border_width_prop": 0.005,
     "border_color": constants.BLUE_COLOR,
@@ -36,33 +48,34 @@ input_field_params = {
 
 error_message_field_params = {
     "name": constants.ERROR_MESSAGE_FIELD_STAGE_1,
-    "pos_x": 0.48,
+    "pos_x": 0.005,
     "pos_y": 0.95,
-    "width_prop": 0.35,
+    "width_prop": 0.92,
     "height_prop": 0.045,
-    "border_width_prop": 0.001,
-    "border_color": constants.WHITE_COLOR,
+    "border_width_prop": 0.005,
+    "border_color": constants.RED_COLOR,
     "border_radius_prop": 0.0,
-    "color": constants.WHITE_COLOR,
+    "color": constants.GRAY_COLOR,
     "text": types.Text("", fonts.small_font, "red", "CENTER"),
 }
+
 sublevel_indicator_field_params = {
     "name": constants.SUBLEVEL_INDICATOR_FIELD_STAGE_1,
     "pos_x": 0.93,
-    "pos_y": 0.95,
+    "pos_y": 0.945,
     "width_prop": 0.07,
-    "height_prop": 0.045,
+    "height_prop": 0.06,
     "border_width_prop": 0,
-    "border_color": constants.WHITE_COLOR,
+    "border_color": constants.GRAY_COLOR,
     "border_radius_prop": 0.0,
-    "color": constants.WHITE_COLOR,
+    "color": constants.GRAY_COLOR,
     "text": types.Text("1/3", fonts.medium_font, constants.BLACK_COLOR, "CENTER"),
 }
 
 
 class Stage1Level(ui.Page):
     def __init__(self, screen, location):
-
+        self.mouse_is_visible = False
         self.level_background_color = constants.WHITE_COLOR
         self.map_obstacles_color = constants.STAGE_1_OBSTACLES_COLOR
         self.level_location = location
@@ -72,17 +85,30 @@ class Stage1Level(ui.Page):
         ]["number_of_sublevels"]
         self.current_sublevel = 1
 
-        self.border_line = ui.UIelement(
-            border_line_params["name"],
+        self.border_line_1 = ui.UIelement(
+            border_line_1_params["name"],
             screen,
-            border_line_params["pos_x"],
-            border_line_params["pos_y"],
-            border_line_params["width_prop"],
-            border_line_params["height_prop"],
-            border_line_params["border_width_prop"],
-            border_line_params["border_color"],
-            border_line_params["border_radius_prop"],
-            border_line_params["color"],
+            border_line_1_params["pos_x"],
+            border_line_1_params["pos_y"],
+            border_line_1_params["width_prop"],
+            border_line_1_params["height_prop"],
+            border_line_1_params["border_width_prop"],
+            border_line_1_params["border_color"],
+            border_line_1_params["border_radius_prop"],
+            border_line_1_params["color"],
+        )
+
+        self.border_line_2 = ui.UIelement(
+            border_line_2_params["name"],
+            screen,
+            border_line_2_params["pos_x"],
+            border_line_2_params["pos_y"],
+            border_line_2_params["width_prop"],
+            border_line_2_params["height_prop"],
+            border_line_2_params["border_width_prop"],
+            border_line_2_params["border_color"],
+            border_line_2_params["border_radius_prop"],
+            border_line_2_params["color"],
         )
 
         self.function_input_field = ui.InputField(
@@ -129,20 +155,27 @@ class Stage1Level(ui.Page):
         )
 
         ui_elements = [
-            self.function_input_field,
             self.error_message_field,
+            self.function_input_field,
             self.sublevel_indicator_field,
-            self.border_line,
+            self.border_line_1,
+            self.border_line_2,
         ]
         navigation_rules = []
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
         self.higher_level_location = types.Location("LEVELS", 1, None, None)
 
-        self.map = self._create_map(self.screen_width, int(0.94 * self.screen_height))
+        self.map_dimensions = types.Dimensions(
+            self.screen_width, int(0.91 * self.screen_height)
+        )
+        self.map = self._create_map(
+            self.map_dimensions.width, self.map_dimensions.height
+        )
         self.initial_level_background = self.map.set_up_map()
 
         super().__init__(
             screen,
+            self.mouse_is_visible,
             self.level_background_color,
             self.level_location,
             ui_elements,
@@ -194,7 +227,7 @@ class Stage1Level(ui.Page):
                 "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
             )
             self.map = self._create_map(
-                self.screen_width, int(0.94 * self.screen_height)
+                self.map_dimensions.width, self.map_dimensions.height
             )
             self.initial_level_background = self.map.set_up_map()
             return types.EventHandlingResult(self.location, True)
@@ -247,6 +280,8 @@ class Stage1Level(ui.Page):
                 self.error_message_field.text.text_alignment,
             )
             self.error_message_field.update_text(new_text)
+            self.function_input_field.visible = False
+            self.error_message_field.visible = True
         except types.CollisionError as e:
             error_message = str(e)
             circle_radius = self.map.ship_radius
@@ -279,6 +314,8 @@ class Stage1Level(ui.Page):
                 )
 
             self.error_message_field.update_text(new_text)
+            self.function_input_field.visible = False
+            self.error_message_field.visible = True
         return types.EventHandlingResult(self.location, True)
 
     def handle_event_BACKSPACE(self):
@@ -353,6 +390,10 @@ class Stage1Level(ui.Page):
 
     def handle_event(self, event, ui_element=None):
         if event.type == pygame.KEYDOWN:
+            if not self.function_input_field.visible:
+                self.function_input_field.visible = True
+                self.error_message_field.visible = False
+                return types.EventHandlingResult(self.location, True)
             if self.active_input_field != None:
                 # Check if RETURN key was pressed.
                 if event.key == pygame.K_RETURN:
