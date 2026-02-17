@@ -52,10 +52,8 @@ class UIelement:
                 self.text.text_color,
                 self.text.text_alignment,
             )
-        """
-        else:
-            self.text = None
-        """
+
+        self.visible = True
 
     def show(self):
         pygame.draw.rect(
@@ -256,6 +254,7 @@ class Page:
     def __init__(
         self,
         screen,
+        mouse_is_visible,
         color,
         location,
         ui_elements,
@@ -264,6 +263,7 @@ class Page:
         higher_level_location=None,
     ):
         self.screen = screen
+        self.mouse_is_visible = mouse_is_visible
         self.color = color
         self.location = location
         self.ui_elements = ui_elements
@@ -308,14 +308,17 @@ class Page:
             surface = helpers.pil_image_to_surface(self.background)
             self.screen.blit(surface, (0, 0))
         for ui_element in self.ui_elements:
-            ui_element.show()
-            ui_element.display_text()
+            if ui_element.visible:
+                ui_element.show()
+                ui_element.display_text()
         for input_field in self.input_fields:
             if input_field.text.text == "":
                 input_field.show_placeholder()
-        if self.active_input_field != None:
+        if self.active_input_field != None and self.active_input_field.visible:
             if self.active_input_field.cursor_visible:
                 self.active_input_field.show_cursor()
+
+        pygame.mouse.set_visible(self.mouse_is_visible)
 
     def check_for_hover(self):
         mouse = pygame.mouse.get_pos()

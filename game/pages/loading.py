@@ -7,7 +7,7 @@ color_blue = (0, 0, 255)
 
 class LoadingPage(ui.Page):
     def __init__(self, screen, location):
-
+        self.mouse_is_visible = False
         loading_text_params = {
             "name": constants.TEXT_FIELD_LOADING_PAGE,
             "pos_x": 0.4,
@@ -40,6 +40,7 @@ class LoadingPage(ui.Page):
         navigation_rules = []
         super().__init__(
             screen,
+            self.mouse_is_visible,
             color_white,
             self.new_location,
             ui_elements,

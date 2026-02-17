@@ -10,6 +10,8 @@ color_blue = (0, 0, 255)
 class MenuPage(ui.Page):
     def __init__(self, screen, background):
 
+        self.mouse_is_visible = True
+
         PLAY = types.Text("PLAY", fonts.small_font, "black", "CENTER")
         QUIT = types.Text("QUIT", fonts.small_font, "black", "CENTER")
 
@@ -49,6 +51,7 @@ class MenuPage(ui.Page):
 
         super().__init__(
             screen,
+            self.mouse_is_visible,
             color_white,
             constants.MENU_LOCATION,
             ui_elements,
