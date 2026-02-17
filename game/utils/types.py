@@ -10,7 +10,7 @@ EventHandlingResult = namedtuple(
 )
 PageTickResult = namedtuple("PageTickResult", ["new_location", "visual_state_changed"])
 BoundaryPoint = namedtuple("BoundaryPoint", ["coordinates", "location"])
-ImageDimensions = namedtuple("ImageDimensions", ["width", "height"])
+Dimensions = namedtuple("Dimensions", ["width", "height"])
 
 
 class CollisionError(Exception):

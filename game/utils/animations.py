@@ -41,32 +41,34 @@ class MoveSpaceship(Animation):
 
     def __init__(self, initial_image, spaceship_color, spaceship_radius, f):
         self.initial_image = initial_image
-        self.frame_dimensions = types.ImageDimensions(
+        self.frame_dimensions = types.Dimensions(
             initial_image.size[0], initial_image.size[1]
         )
         self.spaceship_color = spaceship_color
         self.spaceship_radius = spaceship_radius
         self.f = f
         self.step = max(5, int(0.006 * initial_image.size[0]))
-        self.current_x_coordinate = 0
+        self.current_frame_index = 0
         self.end_x_coordinate = self.frame_dimensions.width + self.spaceship_radius
         self.last_frame = None
+        self.frames = []
+        self.draw_frames()
         super().__init__()
 
-    def draw_next_frame(self):
-        if self.current_x_coordinate < self.end_x_coordinate:
+    def draw_frames(self):
+        for current_x_coordinate in range(0, self.end_x_coordinate, self.step):
             y_coordinate = int(
-                self.frame_dimensions.height / 2 - self.f(self.current_x_coordinate)
+                self.frame_dimensions.height / 2 - self.f(current_x_coordinate)
             )
             img = copy.deepcopy(self.initial_image)
             d = ImageDraw.Draw(img)
             spaceship_corners = (
                 (
-                    self.current_x_coordinate - self.spaceship_radius,
+                    current_x_coordinate - self.spaceship_radius,
                     y_coordinate - self.spaceship_radius,
                 ),
                 (
-                    self.current_x_coordinate + self.spaceship_radius,
+                    current_x_coordinate + self.spaceship_radius,
                     y_coordinate + self.spaceship_radius,
                 ),
             )
@@ -75,12 +77,14 @@ class MoveSpaceship(Animation):
                 fill=self.spaceship_color,
                 outline=self.spaceship_color,
             )
-            self.current_x_coordinate = min(
-                self.current_x_coordinate + self.step, self.end_x_coordinate
-            )
-            self.last_frame = img
-            return img
-        else:
+            self.frames.append(img)
+
+        self.frames.append(self.initial_image)
+
+    def draw_next_frame(self):
+        frame = self.frames[self.current_frame_index]
+        self.current_frame_index = self.current_frame_index + 1
+        if self.current_frame_index == len(self.frames):
             self.finished_running = True
 
-        return self.last_frame
+        return frame
