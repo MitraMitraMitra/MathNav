@@ -221,10 +221,10 @@ class InputField(UIelement):
         if self.text.text != "":
             width_of_last_letter = helpers.get_text_dimensions(
                 self.text.text[-1], self.text.text_font
-            )[0]
+            ).width
             text_width_up_to_cursor = helpers.get_text_dimensions(
                 self.text.text[0 : self.cursor_position_index + 1], self.text.text_font
-            )[0]
+            ).width
         else:
             width_of_last_letter = 0
             text_width_up_to_cursor = 0
@@ -237,7 +237,7 @@ class InputField(UIelement):
                 cursor_position_x,
                 cursor_position_y,
                 constants.CURSOR_WIDTH,
-                self.cursor_dimensions[1],
+                self.cursor_dimensions.height,
             ),
         )
 

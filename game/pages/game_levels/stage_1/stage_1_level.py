@@ -2,6 +2,7 @@ import pygame
 from utils import animations, constants, helpers, fonts, types, ui
 import create_map
 from evaluator import compile_safe_function
+from PIL import ImageDraw
 
 
 class Stage1Level(ui.Page):
@@ -20,6 +21,12 @@ class Stage1Level(ui.Page):
             "border_radius_prop": 0.0,
             "color": constants.GRAY_COLOR,
             "text": types.Text("", fonts.small_font, "red", "CENTER"),
+            "placeholder_text": types.Text(
+                "click anywhere on the map to store points",
+                fonts.level_input_placeholder_font,
+                constants.POINTS_FIELD_PLACEHOLDER_BLUE_COLOR,
+                "CENTER",
+            ),
         }
 
         input_field_params = {
@@ -36,7 +43,7 @@ class Stage1Level(ui.Page):
             "placeholder_text": types.Text(
                 "enter function, then press ENTER",
                 fonts.level_input_placeholder_font,
-                constants.PLACEHOLDER_BLUE_COLOR,
+                constants.INPUT_FIELD_PLACEHOLDER_BLUE_COLOR,
                 "CENTER",
             ),
         }
@@ -70,7 +77,7 @@ class Stage1Level(ui.Page):
             ),
         }
 
-        self.mouse_is_visible = False
+        self.mouse_is_visible = True
         self.level_background_color = constants.WHITE_COLOR
         self.map_obstacles_color = constants.STAGE_1_OBSTACLES_COLOR
         self.level_location = location
@@ -109,7 +116,7 @@ class Stage1Level(ui.Page):
             error_message_field_params["text"],
         )
 
-        self.points_field = ui.UIelement(
+        self.points_field = ui.InputField(
             points_field_params["name"],
             screen,
             points_field_params["pos_x"],
@@ -121,6 +128,7 @@ class Stage1Level(ui.Page):
             points_field_params["border_radius_prop"],
             points_field_params["color"],
             points_field_params["text"],
+            points_field_params["placeholder_text"],
         )
 
         self.sublevel_indicator_field = ui.UIelement(
@@ -166,11 +174,17 @@ class Stage1Level(ui.Page):
             self.higher_level_location,
         )
 
+        self.max_stored_points = 5
+        self.stored_points = []
+
     def reload(self):
         """Reload the page data."""
         # Create a new background when the level is revisited.
         self.initial_level_background = self.map.set_up_map()
         self.background = self.initial_level_background
+        # Clear the points field.
+        self.points_field.show_placeholder()
+        self.stored_points = []
         # Clear the input field.
         self.function_input_field.show_placeholder()
         # Clear the error message field.
@@ -278,7 +292,7 @@ class Stage1Level(ui.Page):
             # with the current font.
             current_font = self.error_message_field.text.text_font
             if (
-                helpers.get_text_dimensions(error_message, current_font)[0]
+                helpers.get_text_dimensions(error_message, current_font).width
                 > self.error_message_field.width
             ):
                 new_text = types.Text(
@@ -370,6 +384,48 @@ class Stage1Level(ui.Page):
         else:
             return types.EventHandlingResult(self.location, False)
 
+    def handle_event_MOUSEBUTTONUP(self, event):
+        mouse_pos = pygame.mouse.get_pos()
+        mouse_pos_y = mouse_pos[1]
+        if mouse_pos_y < self.points_field.pos_y - self.points_field.border_width:
+            circle_radius = self.map.ship_radius
+            self.background = self.map.draw_circle(
+                mouse_pos,
+                circle_radius,
+                constants.COLOR_COLLISION_CIRCLE,
+                constants.DRAW_MODE_ON_CURRENT,
+            )
+            self.stored_points.append(mouse_pos)
+            stored_points_list_text_width = helpers.get_text_dimensions(
+                str(self.stored_points), self.points_field.default_text_font
+            ).width
+
+            if (
+                len(self.stored_points) > self.max_stored_points
+                or stored_points_list_text_width > self.points_field.width
+            ):
+                self.stored_points = self.stored_points[1:]
+
+            stored_points_list_text_width = helpers.get_text_dimensions(
+                str(self.stored_points), self.points_field.default_text_font
+            ).width
+            if (
+                len(self.stored_points) > self.max_stored_points
+                or stored_points_list_text_width > self.points_field.width
+            ):
+                self.stored_points = self.stored_points[1:]
+
+            new_text = types.Text(
+                str(self.stored_points),
+                self.points_field.input_text.text_font,
+                self.points_field.input_text.text_color,
+                self.points_field.input_text.text_alignment,
+            )
+            self.points_field.update_text(new_text)
+
+            return types.EventHandlingResult(self.location, True)
+        return types.EventHandlingResult(self.location, False)
+
     def handle_event(self, event, ui_element=None):
         if event.type == pygame.KEYDOWN:
             if not self.function_input_field.visible:
@@ -391,5 +447,8 @@ class Stage1Level(ui.Page):
                 return result
             else:
                 return types.EventHandlingResult(self.location, False)
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            result = self.handle_event_MOUSEBUTTONUP(event)
+            return result
         else:
             return types.EventHandlingResult(self.location, False)

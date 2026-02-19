@@ -3,6 +3,7 @@ import os
 import pygame
 import json
 from PIL import Image
+from utils import types
 
 
 def distance(point_a, point_b):
@@ -53,7 +54,7 @@ def get_text_center_coordinates(
 def get_text_dimensions(text, font):
     rendered_text = font.render(text, True, "red")
     width, height = rendered_text.get_size()
-    return (width, height)
+    return types.Dimensions(width, height)
 
 
 def surface_to_pil_image(surface):
