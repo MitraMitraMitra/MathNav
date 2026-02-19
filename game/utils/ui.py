@@ -27,7 +27,7 @@ class UIelement:
         self.width = width_prop * screen_width
         self.height = height_prop * screen_height
         self.field_dimensions = (self.width, self.height)
-        self.border_width = int(screen_width * border_width_prop)
+        self.border_width = int(screen_height * border_width_prop)
         self.border_color = border_color
         self.border_radius = int(screen_width * border_radius_prop)
         self.color = color
