@@ -34,13 +34,6 @@ class UIelement:
         self.text = text
 
         if text is not None:
-            """
-            self.text = text.text
-            self.text_font = text.text_font
-            self.text_color = text.text_color
-            self.text_alignment = text.text_alignment
-            """
-
             self.default_text_font = self.text.text_font
 
             self.rendered_text = self.text.text_font.render(
@@ -201,8 +194,6 @@ class InputField(UIelement):
                 self.placeholder_text.text, True, self.placeholder_text.text_color
             )
 
-        self.showing_text_cursor = True
-
     def show_placeholder(self):
         self.update_text(self.placeholder_text)
         self.display_text()
@@ -275,11 +266,7 @@ class Page:
             for ui_element in ui_elements
             if isinstance(ui_element, InputField)
         ]
-        if self.input_fields != []:
-            self.active_input_field = self.input_fields[0]
-            self.active_input_field.cursor_visible = False
-        else:
-            self.active_input_field = None
+
         self.navigation_rules = navigation_rules
         self.background = background
         self.higher_level_location = higher_level_location
@@ -314,10 +301,8 @@ class Page:
         for input_field in self.input_fields:
             if input_field.text.text == "":
                 input_field.show_placeholder()
-        if self.active_input_field != None and self.active_input_field.visible:
-            if self.active_input_field.cursor_visible:
+            elif input_field.cursor_visible:
                 self.active_input_field.show_cursor()
-
         pygame.mouse.set_visible(self.mouse_is_visible)
 
     def check_for_hover(self):
@@ -347,12 +332,6 @@ class Page:
                 self.animation_currently_running = None
                 return self.update()
             return types.EventHandlingResult(self.location, True)
-
-        """
-        new_location = self.check_if_location_should_change()
-        if new_location != self.location:
-            return types.EventHandlingResult(self.location, True)
-        """
 
         for event in events:
             if event.type == pygame.MOUSEBUTTONUP:

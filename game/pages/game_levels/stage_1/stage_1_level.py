@@ -151,6 +151,9 @@ class Stage1Level(ui.Page):
             self.function_input_field,
             self.sublevel_indicator_field,
         ]
+
+        self.active_input_field = self.function_input_field
+
         navigation_rules = []
 
         self.higher_level_location = types.Location("LEVELS", 1, None, None)
@@ -185,8 +188,10 @@ class Stage1Level(ui.Page):
         # Clear the points field.
         self.points_field.show_placeholder()
         self.stored_points = []
-        # Clear the input field.
-        self.function_input_field.show_placeholder()
+        # Clear all input fields.
+        for input_field in self.input_fields:
+            input_field.cursor_position_index = -1
+            input_field.show_placeholder()
         # Clear the error message field.
         self.error_message_field.update_text(self.error_message_field.blank_text)
         # Reset the sublevel number.
