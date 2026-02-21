@@ -5,7 +5,7 @@ from evaluator import compile_safe_function
 from PIL import ImageDraw
 
 
-class Stage1Level(ui.Page):
+class Stage2Level(ui.Page):
     def __init__(self, screen, location):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
@@ -156,7 +156,7 @@ class Stage1Level(ui.Page):
 
         navigation_rules = []
 
-        self.higher_level_location = types.Location("LEVELS", 1, None, None)
+        self.higher_level_location = types.Location("LEVELS", 2, None, None)
 
         self.map_dimensions = types.Dimensions(
             self.screen_width, int(0.91 * self.screen_height)

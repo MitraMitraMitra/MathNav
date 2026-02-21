@@ -14,6 +14,16 @@
             "stage_number": 2,
             "unlocked_levels": [
                 "constant",
+                "linear",
+                "trigonometric",
+                "polynomial"
+            ],
+            "number_of_sublevels": 3
+        },
+        {
+            "stage_number": 3,
+            "unlocked_levels": [
+                "constant",
                 "linear integral",
                 "trigonometric integral",
                 "polynomial integral"
