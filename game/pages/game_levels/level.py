@@ -1,10 +1,11 @@
 import pygame
 from utils import constants, helpers, fonts, types, ui
 import create_map
+import random
 
 
 class Level(ui.Page):
-    def __init__(self, screen, location, ui_elements):
+    def __init__(self, screen, location, ui_elements, function_type):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
 
@@ -45,7 +46,10 @@ class Level(ui.Page):
             self.higher_level_location,
         )
 
-        self.max_stored_points = 5
+        if function_type.degree is not None:
+            self.max_stored_points = self.function_type.degree + 1
+        else:
+            self.max_stored_points = 5
         self.stored_points = []
 
     def reload(self):
@@ -75,13 +79,13 @@ class Level(ui.Page):
         max_width = 400
         colour = self.map_obstacles_color
         seed = 135
-        level_type = self.level_location.level
+        function_type = self.function_type
         map_size = (screen_width, screen_height)
         map = create_map.Map(
             ship_radius,
             number_of_triangles,
             map_size,
-            level_type,
+            function_type,
             min_width,
             max_width,
             colour,
@@ -116,7 +120,7 @@ class Level(ui.Page):
     def handle_event_OTHER_KEYS(self, event):
         return types.EventHandlingResult(self.location, False)
 
-    def handle_event_MOUSEBUTTONUP(self, event):
+    def handle_event_MOUSEBUTTONDOWN(self, event):
         return types.EventHandlingResult(self.location, False)
 
     def handle_event(self, event, ui_element=None):
@@ -141,7 +145,9 @@ class Level(ui.Page):
             else:
                 return types.EventHandlingResult(self.location, False)
         elif event.type == pygame.MOUSEBUTTONDOWN:
-            result = self.handle_event_MOUSEBUTTONUP(event)
-            return result
+            result = self.handle_event_MOUSEBUTTONDOWN(event)
+            self.function_input_field.visible = True
+            self.error_message_field.visible = False
+            return types.EventHandlingResult(self.location, True)
         else:
             return types.EventHandlingResult(self.location, False)

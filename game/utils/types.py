@@ -11,6 +11,7 @@ EventHandlingResult = namedtuple(
 PageTickResult = namedtuple("PageTickResult", ["new_location", "visual_state_changed"])
 BoundaryPoint = namedtuple("BoundaryPoint", ["coordinates", "location"])
 Dimensions = namedtuple("Dimensions", ["width", "height"])
+FunctionType = namedtuple("FunctionType", ["function_type", "degree"])
 
 
 class CollisionError(Exception):
@@ -22,4 +23,20 @@ class CollisionError(Exception):
             self.message = f"Input function would cause collision at ({collision_point[0]}, {collision_point[1]}) (outside the visible map)."
         else:
             self.message = f"Input function would cause collision at ({collision_point[0]}, {collision_point[1]})."
+        super().__init__(self.message)
+
+
+class InsufficientPointsStored(Exception):
+    """Exception raised when the user tries to generate a function with too few stored points."""
+
+    def __init__(self, number_of_stored_points, required_number_of_points):
+        number_of_additional_points_required = (
+            required_number_of_points - number_of_stored_points
+        )
+        self.message = (
+            "Insufficient number of points. Please select {} more point{}.".format(
+                str(number_of_additional_points_required),
+                "s" * bool(number_of_additional_points_required - 1),
+            )
+        )
         super().__init__(self.message)

@@ -4,6 +4,17 @@ import create_map
 from evaluator import compile_safe_function
 from PIL import ImageDraw
 from ..level import Level
+import random
+import numpy as np
+
+
+def get_max_number_of_stored_points(level):
+    if level == "constant":
+        return types.FunctionType("polynomial", 0)
+    elif level == "linear":
+        return types.FunctionType("polynomial", 1)
+    elif level == "polynomial":
+        return types.FunctionType("polynomial", random.randint(2, 6))
 
 
 class Stage1Level(Level):
@@ -43,7 +54,7 @@ class Stage1Level(Level):
             "color": constants.GRAY_COLOR,
             "text": types.Text("", fonts.small_font, "black", "CENTER"),
             "placeholder_text": types.Text(
-                "enter function, then press ENTER",
+                "press ENTER to calculate function",
                 fonts.level_input_placeholder_font,
                 constants.FUNCTION_INPUT_FIELD_PLACEHOLDER_BLUE_COLOR,
                 "CENTER",
@@ -143,32 +154,56 @@ class Stage1Level(Level):
             self.function_input_field,
         ]
 
+        self.function_type = get_max_number_of_stored_points(location.level)
+
         super().__init__(
             screen,
             location,
             ui_elements,
+            self.function_type,
         )
 
     def handle_event_ENTER_KEY(self):
-        function_text = self.function_input_field.text.text
         try:
-            input_function = compile_safe_function(function_text)
+            if len(self.stored_points) < self.max_stored_points:
+                raise types.InsufficientPointsStored(
+                    len(self.stored_points), self.max_stored_points
+                )
+
+            x = [stored_point[0] for stored_point in self.stored_points]
+            y = [stored_point[1] for stored_point in self.stored_points]
+            deg = self.max_stored_points - 1
+            coefficients = np.polyfit(x, y, deg)
+            print("+++++++++++++++++++++++")
+            print(coefficients, deg)
+            print("+++++++++++++++++++++++")
+
+            def f(x):
+                power = deg
+                total = 0
+                for coefficient in coefficients:
+                    total = total + coefficient * x**power
+                    power -= 1
+                return total
+
+            # input_function = compile_safe_function(function_text)
             self.background = self.initial_level_background
-            collision_point = self.map.check_for_collisions(
-                input_function, self.map.ship_radius
-            )
+            collision_point = self.map.check_for_collisions(f, self.map.ship_radius)
             self.background = self.map.draw_trajectory(
-                input_function, constants.DRAW_MODE_ON_INITIAL
+                f, constants.DRAW_MODE_ON_INITIAL
             )
             if collision_point is not None:
-                raise types.CollisionError(collision_point, self.map.map_size[1])
+                transformed_y = int(-collision_point[1] + self.screen_height / 2)
+                raise types.CollisionError(
+                    (collision_point[0], transformed_y), self.map.map_size[1]
+                )
             self.error_message_field.update_text(self.error_message_field.blank_text)
 
             spaceship_animation = animations.MoveSpaceship(
                 self.background,
                 constants.LIGHT_BLUE_COLOR,
                 self.map.ship_radius,
-                input_function,
+                f,
             )
 
             if self.current_sublevel < self.number_of_sublevels:
@@ -185,7 +220,7 @@ class Stage1Level(Level):
                 )
                 self.animation_currently_running = animation
 
-        except ValueError as e:
+        except types.InsufficientPointsStored as e:
             error_message = str(e)
             new_text = types.Text(
                 error_message,
@@ -196,6 +231,7 @@ class Stage1Level(Level):
             self.error_message_field.update_text(new_text)
             self.function_input_field.visible = False
             self.error_message_field.visible = True
+
         except types.CollisionError as e:
             error_message = str(e)
             circle_radius = self.map.ship_radius
@@ -230,6 +266,7 @@ class Stage1Level(Level):
             self.error_message_field.update_text(new_text)
             self.function_input_field.visible = False
             self.error_message_field.visible = True
+
         return types.EventHandlingResult(self.location, True)
 
     def handle_event_BACKSPACE(self):
@@ -302,7 +339,7 @@ class Stage1Level(Level):
         else:
             return types.EventHandlingResult(self.location, False)
 
-    def handle_event_MOUSEBUTTONUP(self, event):
+    def handle_event_MOUSEBUTTONDOWN(self, event):
         mouse_pos = pygame.mouse.get_pos()
         mouse_pos_y = mouse_pos[1]
         if mouse_pos_y < self.points_field.pos_y - self.points_field.border_width:
@@ -313,7 +350,9 @@ class Stage1Level(Level):
                 constants.COLOR_COLLISION_CIRCLE,
                 constants.DRAW_MODE_ON_CURRENT,
             )
-            self.stored_points.append(mouse_pos)
+
+            transformed_y = int(-mouse_pos_y + self.screen_height / 2)
+            self.stored_points.append((mouse_pos[0], transformed_y))
             stored_points_list_text_width = helpers.get_text_dimensions(
                 str(self.stored_points), self.points_field.default_text_font
             ).width

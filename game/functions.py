@@ -35,49 +35,53 @@ def Bernstein_polynomial_function(degree, max_input, lower_limit, upper_limit):
     return f
 
 
-def get_function_for_level(level, map_size):
+def get_function_for_level(function_type, map_size):
     """Return the function required to generate the given type of level."""
-    if level == "constant":
+    if function_type.function_type == "polynomial":
+        if function_type.degree == 0:
+            constant = random.randint(-int(0.4 * map_size[1]), int(0.4 * map_size[1]))
+            print("GOT HERE", constant)
 
-        constant = random.randint(-int(0.3 * map_size[1]), int(0.3 * map_size[1]))
+            def f(x):
+                return constant
 
-        def f(x):
-            return constant
+        elif function_type.degree == 1:
 
-    elif level == "linear":
-
-        slope = random.uniform(-1, 1)
-        while abs(slope) <= 0.1:
             slope = random.uniform(-1, 1)
-        intercept = random.randint(-int(0.3 * map_size[1]), int(0.3 * map_size[1]))
-        slope, intercept = 0.5, -30
+            while abs(slope) <= 0.1:
+                slope = random.uniform(-1, 1)
+            intercept = random.randint(-int(0.3 * map_size[1]), int(0.3 * map_size[1]))
+            slope, intercept = 0.5, -30
+
+            def f(x):
+                return slope * x + intercept
+
+        else:
+            print("map_size:", map_size)
+            # degree = random.randint(4, 10)
+            # degree = random.randint(4, 10)
+            degree = function_type.degree
+            max_input = int(0.95 * map_size[0])
+            lower_limit = int(-0.95 * map_size[1])
+            upper_limit = int(0.95 * map_size[1])
+            # return Bernstein_polynomial_function(
+            #    degree, max_input, lower_limit, upper_limit
+            # )
+
+            def f(x):
+                return (
+                    0 * ((x / 2560) ** 0) * ((1 - (x / 2560)) ** 4)
+                    + 192 * ((x / 2560) ** 1) * ((1 - (x / 2560)) ** 3)
+                    - 6312 * ((x / 2560) ** 2) * ((1 - (x / 2560)) ** 2)
+                    + 2724 * ((x / 2560) ** 3) * ((1 - (x / 2560)) ** 1)
+                )
+                # return x**2 + 2 * x + 1
+
+    elif level == "trigonometric":
 
         def f(x):
-            return slope * x + intercept
-
-    elif level == "polynomial":
-        print("map_size:", map_size)
-        degree = random.randint(4, 10)
-        max_input = int(0.95 * map_size[0])
-        lower_limit = int(-0.95 * map_size[1])
-        upper_limit = int(0.95 * map_size[1])
-        # return Bernstein_polynomial_function(
-        #    degree, max_input, lower_limit, upper_limit
-        # )
-
-        def f(x):
-            return (
-                0 * ((x / 2560) ** 0) * ((1 - (x / 2560)) ** 4)
-                + 192 * ((x / 2560) ** 1) * ((1 - (x / 2560)) ** 3)
-                - 6312 * ((x / 2560) ** 2) * ((1 - (x / 2560)) ** 2)
-                + 2724 * ((x / 2560) ** 3) * ((1 - (x / 2560)) ** 1)
-            )
-            # return x**2 + 2 * x + 1
-
-    elif level == "sin":
-
-        def f(x):
-            return 0.15 * map_size[1] * math.sin(math.pi * x / 180)
+            # return 0.15 * map_size[1] * math.sin(math.pi * x / 180)
+            return (x - map_size[0] / 2) * 0.5 * math.sin(0.01 * x)
 
     elif level == "exponential":
 

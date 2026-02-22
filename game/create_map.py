@@ -15,7 +15,7 @@ class Map:
         ship_radius,
         number_of_triangles,
         map_size,
-        level_type,
+        function_type,
         min_width,
         max_width,
         color,
@@ -24,7 +24,7 @@ class Map:
 
         self.number_of_triangles = number_of_triangles
         self.ship_radius = ship_radius
-        self.level_type = level_type
+        self.function_type = function_type
         self.min_width = min_width
         self.max_width = max_width
         self.boundary_points = []
@@ -224,7 +224,7 @@ class Map:
 
     def set_up_map(self):
 
-        self.f = get_function_for_level(self.level_type, self.map_size)
+        self.f = get_function_for_level(self.function_type, self.map_size)
 
         img = Image.new(
             "RGBA", (self.map_size[0], self.map_size[1]), constants.WHITE_COLOR
