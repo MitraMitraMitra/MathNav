@@ -3,18 +3,20 @@ from utils import animations, constants, helpers, fonts, types, ui
 import create_map
 from evaluator import compile_safe_function
 from PIL import ImageDraw
+from ..level import Level
 
 
-class Stage2Level(ui.Page):
+class Stage1Level(Level):
     def __init__(self, screen, location):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
+        aspect_ratio = self.screen_width / self.screen_height
 
         points_field_params = {
-            "name": constants.POINTS_FIELD_STAGE_1,
-            "pos_x": 0.005 * self.screen_height / self.screen_width,
+            "name": constants.POINTS_FIELD,
+            "pos_x": 0.005 * 1 / aspect_ratio,
             "pos_y": 0.915,
-            "width_prop": 1 - 2 * 0.005 * self.screen_height / self.screen_width,
+            "width_prop": 0.95 - 2 * 0.005 * 1 / aspect_ratio,
             "height_prop": 0.025,
             "border_width_prop": 0.005,
             "border_color": constants.BLACK_COLOR,
@@ -30,10 +32,10 @@ class Stage2Level(ui.Page):
         }
 
         input_field_params = {
-            "name": constants.INPUT_FIELD_STAGE_1,
-            "pos_x": 0.005 * self.screen_height / self.screen_width,
+            "name": constants.FUNCTION_INPUT_FIELD,
+            "pos_x": 0.005 * 1 / aspect_ratio,
             "pos_y": 0.95,
-            "width_prop": 0.92,
+            "width_prop": 1 - 0.005 * 1 / aspect_ratio,
             "height_prop": 0.045,
             "border_width_prop": 0.005,
             "border_color": constants.BLUE_COLOR,
@@ -43,16 +45,16 @@ class Stage2Level(ui.Page):
             "placeholder_text": types.Text(
                 "enter function, then press ENTER",
                 fonts.level_input_placeholder_font,
-                constants.INPUT_FIELD_PLACEHOLDER_BLUE_COLOR,
+                constants.FUNCTION_INPUT_FIELD_PLACEHOLDER_BLUE_COLOR,
                 "CENTER",
             ),
         }
 
         error_message_field_params = {
-            "name": constants.ERROR_MESSAGE_FIELD_STAGE_1,
-            "pos_x": 0.005 * self.screen_height / self.screen_width,
+            "name": constants.ERROR_MESSAGE_FIELD,
+            "pos_x": 0.005 * 1 / aspect_ratio,
             "pos_y": 0.95,
-            "width_prop": 0.92,
+            "width_prop": 1 - 0.005 * 1 / aspect_ratio,
             "height_prop": 0.045,
             "border_width_prop": 0.005,
             "border_color": constants.RED_COLOR,
@@ -62,30 +64,19 @@ class Stage2Level(ui.Page):
         }
 
         sublevel_indicator_field_params = {
-            "name": constants.SUBLEVEL_INDICATOR_FIELD_STAGE_1,
-            "pos_x": 0.92 + 2 * 0.005 * self.screen_height / self.screen_width,
-            "pos_y": 0.945,
-            "width_prop": 1
-            - (0.92 + 2 * 0.005 * self.screen_height / self.screen_width),
-            "height_prop": 0.06,
-            "border_width_prop": 0,
-            "border_color": constants.GRAY_COLOR,
+            "name": constants.SUBLEVEL_INDICATOR_FIELD,
+            "pos_x": 0.95,  # + 0.005 * 1 / aspect_ratio,
+            "pos_y": 0.915,
+            "width_prop": 1 - 0.95 - 0.005 * 1 / aspect_ratio,
+            "height_prop": 0.025,
+            "border_width_prop": 0.005,
+            "border_color": constants.BLACK_COLOR,
             "border_radius_prop": 0.0,
             "color": constants.GRAY_COLOR,
             "text": types.Text(
-                "1/3", fonts.medium_font, constants.BLACK_COLOR, "CENTER"
+                "1/3", fonts.small_font, constants.BLACK_COLOR, "CENTER"
             ),
         }
-
-        self.mouse_is_visible = True
-        self.level_background_color = constants.WHITE_COLOR
-        self.map_obstacles_color = constants.STAGE_1_OBSTACLES_COLOR
-        self.level_location = location
-        game_data = helpers.get_game_data()
-        self.number_of_sublevels = game_data["unlocked_stages"][
-            self.level_location.stage_number - 1
-        ]["number_of_sublevels"]
-        self.current_sublevel = 1
 
         self.function_input_field = ui.InputField(
             input_field_params["name"],
@@ -148,93 +139,15 @@ class Stage2Level(ui.Page):
         ui_elements = [
             self.points_field,
             self.error_message_field,
-            self.function_input_field,
             self.sublevel_indicator_field,
+            self.function_input_field,
         ]
-
-        self.active_input_field = self.function_input_field
-
-        navigation_rules = []
-
-        self.higher_level_location = types.Location("LEVELS", 2, None, None)
-
-        self.map_dimensions = types.Dimensions(
-            self.screen_width, int(0.91 * self.screen_height)
-        )
-        self.map = self._create_map(
-            self.map_dimensions.width, self.map_dimensions.height
-        )
-        self.initial_level_background = self.map.set_up_map()
 
         super().__init__(
             screen,
-            self.mouse_is_visible,
-            self.level_background_color,
-            self.level_location,
+            location,
             ui_elements,
-            navigation_rules,
-            self.initial_level_background,
-            self.higher_level_location,
         )
-
-        self.max_stored_points = 5
-        self.stored_points = []
-
-    def reload(self):
-        """Reload the page data."""
-        # Create a new background when the level is revisited.
-        self.initial_level_background = self.map.set_up_map()
-        self.background = self.initial_level_background
-        # Clear the points field.
-        self.points_field.show_placeholder()
-        self.stored_points = []
-        # Clear all input fields.
-        for input_field in self.input_fields:
-            input_field.cursor_position_index = -1
-            input_field.show_placeholder()
-        # Clear the error message field.
-        self.error_message_field.update_text(self.error_message_field.blank_text)
-        # Reset the sublevel number.
-        self.current_sublevel = 1
-        self.sublevel_indicator_field.update_text(
-            "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
-        )
-
-    def _create_map(self, screen_width, screen_height):
-        number_of_triangles = 250
-        ship_radius = constants.STAGE_1_SHIP_RADIUS
-        min_width = 50
-        max_width = 400
-        colour = self.map_obstacles_color
-        seed = 135
-        level_type = self.level_location.level
-        map_size = (screen_width, screen_height)
-        map = create_map.Map(
-            ship_radius,
-            number_of_triangles,
-            map_size,
-            level_type,
-            min_width,
-            max_width,
-            colour,
-            seed,
-        )
-        return map
-
-    def update(self):
-        if self.current_sublevel < self.number_of_sublevels:
-            self.current_sublevel += 1
-            self.sublevel_indicator_field.update_text(
-                "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
-            )
-            self.map = self._create_map(
-                self.map_dimensions.width, self.map_dimensions.height
-            )
-            self.initial_level_background = self.map.set_up_map()
-            return types.EventHandlingResult(self.location, True)
-
-        else:
-            return types.EventHandlingResult(self.higher_level_location, True)
 
     def handle_event_ENTER_KEY(self):
         function_text = self.function_input_field.text.text
@@ -430,30 +343,3 @@ class Stage2Level(ui.Page):
 
             return types.EventHandlingResult(self.location, True)
         return types.EventHandlingResult(self.location, False)
-
-    def handle_event(self, event, ui_element=None):
-        if event.type == pygame.KEYDOWN:
-            if not self.function_input_field.visible:
-                self.function_input_field.visible = True
-                self.error_message_field.visible = False
-                return types.EventHandlingResult(self.location, True)
-            if self.active_input_field != None:
-                # Check if RETURN key was pressed.
-                if event.key == pygame.K_RETURN:
-                    result = self.handle_event_ENTER_KEY()
-                # Check if BACKSPACE key was pressed.
-                elif event.key == pygame.K_BACKSPACE:
-                    result = self.handle_event_BACKSPACE()
-                # Check if LEFT ARROW / RIGHT ARROW key was pressed.
-                elif event.key in [pygame.K_LEFT, pygame.K_RIGHT]:
-                    result = self.handle_event_LEFT_RIGHT(event)
-                else:
-                    result = self.handle_event_OTHER_KEYS(event)
-                return result
-            else:
-                return types.EventHandlingResult(self.location, False)
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            result = self.handle_event_MOUSEBUTTONUP(event)
-            return result
-        else:
-            return types.EventHandlingResult(self.location, False)
