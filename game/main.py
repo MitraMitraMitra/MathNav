@@ -1,10 +1,10 @@
 import ctypes
 
 try:
-    ctypes.windll.shcore.SetProcessDpiAwareness(2)  # per-monitor DPI aware
+    ctypes.windll.shcore.SetProcessDpiAwareness(2)
 except Exception:
     try:
-        ctypes.windll.user32.SetProcessDPIAware()  # fallback
+        ctypes.windll.user32.SetProcessDPIAware()
     except Exception:
         pass
 
