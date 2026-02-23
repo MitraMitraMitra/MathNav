@@ -19,7 +19,7 @@ class CollisionError(Exception):
 
     def __init__(self, collision_point, map_height):
         self.collision_point = collision_point
-        if collision_point[1] < 0 or map_height < collision_point[1]:
+        if collision_point[1] < -map_height / 2 or map_height / 2 < collision_point[1]:
             self.message = f"Input function would cause collision at ({collision_point[0]}, {collision_point[1]}) (outside the visible map)."
         else:
             self.message = f"Input function would cause collision at ({collision_point[0]}, {collision_point[1]})."

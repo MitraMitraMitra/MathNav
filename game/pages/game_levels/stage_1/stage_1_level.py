@@ -163,6 +163,40 @@ class Stage1Level(Level):
             self.function_type,
         )
 
+    def level_passed(self, f):
+        # Inform the user his answer is correct.
+        new_text = types.Text(
+            "CORRECT",
+            fonts.small_font,
+            constants.CORRECT_GREEN_COLOR,
+            "CENTER",
+        )
+        self.points_field.update_text(new_text)
+        self.set_up()
+        pygame.display.update()
+
+        # Create animation for flying spaceship.
+        spaceship_animation = animations.FlyingSpaceship(
+            self.background,
+            constants.LIGHT_BLUE_COLOR,
+            self.map.ship_radius,
+            f,
+        )
+
+        if self.current_sublevel < self.number_of_sublevels:
+            self.animation_currently_running = spaceship_animation
+
+        else:
+            fade_to_white_animation = self.animation_currently_running = (
+                animations.FadeToColorAnimation(
+                    self.background, constants.WHITE_COLOR, 5
+                )
+            )
+            animation = animations.Animation(
+                [spaceship_animation, fade_to_white_animation]
+            )
+            self.animation_currently_running = animation
+
     def handle_event_ENTER_KEY(self):
         try:
             if len(self.stored_points) < self.max_stored_points:
@@ -174,9 +208,6 @@ class Stage1Level(Level):
             y = [stored_point[1] for stored_point in self.stored_points]
             deg = self.max_stored_points - 1
             coefficients = np.polyfit(x, y, deg)
-            print("+++++++++++++++++++++++")
-            print(coefficients, deg)
-            print("+++++++++++++++++++++++")
 
             def f(x):
                 power = deg
@@ -186,39 +217,24 @@ class Stage1Level(Level):
                     power -= 1
                 return total
 
-            # input_function = compile_safe_function(function_text)
+            # Remove circles of stored points.
             self.background = self.initial_level_background
-            collision_point = self.map.check_for_collisions(f, self.map.ship_radius)
+            # Draw trajectory given by calculated function.
             self.background = self.map.draw_trajectory(
                 f, constants.DRAW_MODE_ON_INITIAL
             )
+            # Check for collisions.
+            collision_point = self.map.check_for_collisions(f, self.map.ship_radius)
             if collision_point is not None:
-                transformed_y = int(-collision_point[1] + self.screen_height / 2)
-                raise types.CollisionError(
-                    (collision_point[0], transformed_y), self.map.map_size[1]
+                collision_point = helpers.transform_point_display2map_map2display(
+                    collision_point, self.map_dimensions.height
                 )
+                # transformed_y = int(
+                #    -collision_point[1] + self.map_dimensions.height / 2
+                # )
+                raise types.CollisionError(collision_point, self.map_dimensions.height)
             self.error_message_field.update_text(self.error_message_field.blank_text)
-
-            spaceship_animation = animations.MoveSpaceship(
-                self.background,
-                constants.LIGHT_BLUE_COLOR,
-                self.map.ship_radius,
-                f,
-            )
-
-            if self.current_sublevel < self.number_of_sublevels:
-                self.animation_currently_running = spaceship_animation
-
-            else:
-                fade_to_white_animation = self.animation_currently_running = (
-                    animations.FadeToColorAnimation(
-                        self.background, constants.WHITE_COLOR, 5
-                    )
-                )
-                animation = animations.Animation(
-                    [spaceship_animation, fade_to_white_animation]
-                )
-                self.animation_currently_running = animation
+            self.level_passed(f)
 
         except types.InsufficientPointsStored as e:
             error_message = str(e)
@@ -235,8 +251,11 @@ class Stage1Level(Level):
         except types.CollisionError as e:
             error_message = str(e)
             circle_radius = self.map.ship_radius
+            collision_point = helpers.transform_point_display2map_map2display(
+                e.collision_point, self.map_dimensions.height
+            )
             self.background = self.map.draw_circle(
-                e.collision_point,
+                collision_point,
                 circle_radius,
                 constants.COLOR_COLLISION_CIRCLE,
                 constants.DRAW_MODE_ON_CURRENT,
@@ -269,76 +288,6 @@ class Stage1Level(Level):
 
         return types.EventHandlingResult(self.location, True)
 
-    def handle_event_BACKSPACE(self):
-        current_text = self.active_input_field.text
-        cursor_position_index = self.active_input_field.cursor_position_index
-        if (
-            len(current_text.text) > 0
-            and current_text != self.active_input_field.placeholder_text
-        ):
-            new_text = types.Text(
-                current_text.text[0:cursor_position_index]
-                + current_text.text[cursor_position_index + 1 :],
-                current_text.text_font,
-                current_text.text_color,
-                current_text.text_alignment,
-            )
-            if new_text.text == "":
-                self.active_input_field.show_placeholder()
-            else:
-                self.active_input_field.update_text(new_text)
-            self.active_input_field.cursor_position_index -= 1
-            return types.EventHandlingResult(self.location, True)
-        else:
-            return types.EventHandlingResult(self.location, False)
-
-    def handle_event_LEFT_RIGHT(self, event):
-        current_text = self.active_input_field.text
-        cursor_position_index = self.active_input_field.cursor_position_index
-        if current_text == self.active_input_field.placeholder_text:
-            return types.EventHandlingResult(self.location, False)
-        if event.key == pygame.K_LEFT:
-            if self.active_input_field.cursor_position_index > 0:
-                self.active_input_field.cursor_position_index -= 1
-                return types.EventHandlingResult(self.location, True)
-        if event.key == pygame.K_RIGHT:
-            length_of_current_text = len(self.active_input_field.text.text)
-            if (
-                self.active_input_field.cursor_position_index
-                < length_of_current_text - 1
-            ):
-                self.active_input_field.cursor_position_index += 1
-                return types.EventHandlingResult(self.location, True)
-        return types.EventHandlingResult(self.location, False)
-
-    def handle_event_OTHER_KEYS(self, event):
-        character = event.unicode.lower()
-        if character in constants.VALID_FORMULA_CHARACTERS:
-            current_text = self.function_input_field.text
-            if current_text == self.function_input_field.placeholder_text:
-                new_text = types.Text(
-                    character,
-                    self.function_input_field.input_text.text_font,
-                    self.function_input_field.input_text.text_color,
-                    self.function_input_field.input_text.text_alignment,
-                )
-                self.function_input_field.cursor_visible = True
-            else:
-                cursor_position_index = self.active_input_field.cursor_position_index
-                new_text = types.Text(
-                    current_text.text[0 : cursor_position_index + 1]
-                    + character
-                    + current_text.text[cursor_position_index + 1 :],
-                    current_text.text_font,
-                    current_text.text_color,
-                    current_text.text_alignment,
-                )
-            self.active_input_field.cursor_position_index += 1
-            self.function_input_field.update_text(new_text)
-            return types.EventHandlingResult(self.location, True)
-        else:
-            return types.EventHandlingResult(self.location, False)
-
     def handle_event_MOUSEBUTTONDOWN(self, event):
         mouse_pos = pygame.mouse.get_pos()
         mouse_pos_y = mouse_pos[1]
@@ -351,7 +300,7 @@ class Stage1Level(Level):
                 constants.DRAW_MODE_ON_CURRENT,
             )
 
-            transformed_y = int(-mouse_pos_y + self.screen_height / 2)
+            transformed_y = int(-mouse_pos_y + self.map_dimensions.height / 2)
             self.stored_points.append((mouse_pos[0], transformed_y))
             stored_points_list_text_width = helpers.get_text_dimensions(
                 str(self.stored_points), self.points_field.default_text_font

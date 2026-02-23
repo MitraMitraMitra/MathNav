@@ -77,7 +77,8 @@ class Level(ui.Page):
         ship_radius = constants.SHIP_RADIUS
         min_width = 50
         max_width = 400
-        colour = self.map_obstacles_color
+        color = self.map_obstacles_color
+        trajectory_color = constants.LIGHT_BLUE_COLOR
         seed = 135
         function_type = self.function_type
         map_size = (screen_width, screen_height)
@@ -88,7 +89,8 @@ class Level(ui.Page):
             function_type,
             min_width,
             max_width,
-            colour,
+            color,
+            trajectory_color,
             seed,
         )
         return map

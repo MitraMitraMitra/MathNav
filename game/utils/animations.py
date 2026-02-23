@@ -37,8 +37,7 @@ class FadeToColorAnimation(Animation):
         return Image.alpha_composite(self.initial_image, self.target_image)
 
 
-class MoveSpaceship(Animation):
-
+class FlyingSpaceship(Animation):
     def __init__(self, initial_image, spaceship_color, spaceship_radius, f):
         self.initial_image = initial_image
         self.frame_dimensions = types.Dimensions(
@@ -47,7 +46,7 @@ class MoveSpaceship(Animation):
         self.spaceship_color = spaceship_color
         self.spaceship_radius = spaceship_radius
         self.f = f
-        self.step = max(5, int(0.006 * initial_image.size[0]))
+        self.step = max(5, int(0.02 * self.frame_dimensions.width))
         self.current_frame_index = 0
         self.end_x_coordinate = self.frame_dimensions.width + self.spaceship_radius
         self.last_frame = None

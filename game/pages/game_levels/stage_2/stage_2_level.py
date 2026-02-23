@@ -164,7 +164,7 @@ class Stage1Level(Level):
                 raise types.CollisionError(collision_point, self.map.map_size[1])
             self.error_message_field.update_text(self.error_message_field.blank_text)
 
-            spaceship_animation = animations.MoveSpaceship(
+            spaceship_animation = animations.FlyingSpaceship(
                 self.background,
                 constants.LIGHT_BLUE_COLOR,
                 self.map.ship_radius,

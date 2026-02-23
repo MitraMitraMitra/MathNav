@@ -75,3 +75,14 @@ def set_opacity(img, opacity):
     img = img.convert("RGBA")
     img.putalpha(opacity)
     return img
+
+
+def transform_point_display2map_map2display(point, map_height):
+    """Transform a point
+    from display coordinate system to map coordinate system
+    and viceversa.
+    """
+
+    x = point[0]
+    y = int(-point[1] + map_height / 2)
+    return (x, y)

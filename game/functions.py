@@ -40,7 +40,6 @@ def get_function_for_level(function_type, map_size):
     if function_type.function_type == "polynomial":
         if function_type.degree == 0:
             constant = random.randint(-int(0.4 * map_size[1]), int(0.4 * map_size[1]))
-            print("GOT HERE", constant)
 
             def f(x):
                 return constant
@@ -57,9 +56,6 @@ def get_function_for_level(function_type, map_size):
                 return slope * x + intercept
 
         else:
-            print("map_size:", map_size)
-            # degree = random.randint(4, 10)
-            # degree = random.randint(4, 10)
             degree = function_type.degree
             max_input = int(0.95 * map_size[0])
             lower_limit = int(-0.95 * map_size[1])

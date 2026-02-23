@@ -19,6 +19,7 @@ class Map:
         min_width,
         max_width,
         color,
+        trajectory_color,
         seed=100,
     ):
 
@@ -30,6 +31,7 @@ class Map:
         self.boundary_points = []
         self.map_size = map_size
         self.color = color
+        self.trajectory_color = trajectory_color
         self.seed = seed
         self.f = None
 
@@ -234,7 +236,6 @@ class Map:
         self.initial_image = img
 
         triangles = self.generate_triangles()
-        print("CREATED " + str(len(triangles)) + " TRIANGLES")
 
         self.initial_image = self.draw_triangles(
             triangles, constants.DRAW_MODE_ON_INITIAL
@@ -283,7 +284,7 @@ class Map:
         for x_coordinate in range(0, self.map_size[0]):
             y_coordinate = int(self.map_size[1] / 2 - f(x_coordinate))
             if 0 < y_coordinate and y_coordinate < self.map_size[1]:
-                pixels[x_coordinate, y_coordinate] = (0, 0, 0)
+                pixels[x_coordinate, y_coordinate] = self.trajectory_color
 
         self.current_image = copy.deepcopy(img)
 
