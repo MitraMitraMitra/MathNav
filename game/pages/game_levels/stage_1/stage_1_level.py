@@ -6,15 +6,7 @@ from PIL import ImageDraw
 from ..level import Level
 import random
 import numpy as np
-
-
-def get_max_number_of_stored_points(level):
-    if level == "constant":
-        return types.FunctionType("polynomial", 0)
-    elif level == "linear":
-        return types.FunctionType("polynomial", 1)
-    elif level == "polynomial":
-        return types.FunctionType("polynomial", random.randint(2, 6))
+from functions import get_function_type
 
 
 class Stage1Level(Level):
@@ -76,7 +68,7 @@ class Stage1Level(Level):
 
         sublevel_indicator_field_params = {
             "name": constants.SUBLEVEL_INDICATOR_FIELD,
-            "pos_x": 0.95,  # + 0.005 * 1 / aspect_ratio,
+            "pos_x": 0.95,
             "pos_y": 0.915,
             "width_prop": 1 - 0.95 - 0.005 * 1 / aspect_ratio,
             "height_prop": 0.025,
@@ -154,7 +146,7 @@ class Stage1Level(Level):
             self.function_input_field,
         ]
 
-        self.function_type = get_max_number_of_stored_points(location.level)
+        self.function_type = get_function_type(location.level)
 
         super().__init__(
             screen,
@@ -229,9 +221,7 @@ class Stage1Level(Level):
                 collision_point = helpers.transform_point_display2map_map2display(
                     collision_point, self.map_dimensions.height
                 )
-                # transformed_y = int(
-                #    -collision_point[1] + self.map_dimensions.height / 2
-                # )
+
                 raise types.CollisionError(collision_point, self.map_dimensions.height)
             self.error_message_field.update_text(self.error_message_field.blank_text)
             self.level_passed(f)
@@ -254,8 +244,8 @@ class Stage1Level(Level):
             collision_point = helpers.transform_point_display2map_map2display(
                 e.collision_point, self.map_dimensions.height
             )
-            self.background = self.map.draw_circle(
-                collision_point,
+            self.background = self.map.draw_circles(
+                [collision_point],
                 circle_radius,
                 constants.COLOR_COLLISION_CIRCLE,
                 constants.DRAW_MODE_ON_CURRENT,
@@ -289,37 +279,46 @@ class Stage1Level(Level):
         return types.EventHandlingResult(self.location, True)
 
     def handle_event_MOUSEBUTTONDOWN(self, event):
-        mouse_pos = pygame.mouse.get_pos()
-        mouse_pos_y = mouse_pos[1]
-        if mouse_pos_y < self.points_field.pos_y - self.points_field.border_width:
+        point_to_store = pygame.mouse.get_pos()
+        point_to_store_y = point_to_store[1]
+        if point_to_store_y < self.points_field.pos_y - self.points_field.border_width:
             circle_radius = self.map.ship_radius
-            self.background = self.map.draw_circle(
-                mouse_pos,
+
+            point_to_store = helpers.transform_point_display2map_map2display(
+                point_to_store, self.map_dimensions.height
+            )
+            self.stored_points.append(point_to_store)
+            stored_points_list_text_width = helpers.get_text_dimensions(
+                str(self.stored_points), self.points_field.default_text_font
+            ).width
+
+            if (
+                len(self.stored_points) > self.max_stored_points
+                or stored_points_list_text_width > self.points_field.width
+            ):
+                self.stored_points = self.stored_points[1:]
+
+            stored_points_list_text_width = helpers.get_text_dimensions(
+                str(self.stored_points), self.points_field.default_text_font
+            ).width
+            if (
+                len(self.stored_points) > self.max_stored_points
+                or stored_points_list_text_width > self.points_field.width
+            ):
+                self.stored_points = self.stored_points[1:]
+            transformed_stored_points = [
+                helpers.transform_point_display2map_map2display(
+                    stored_point, self.map_dimensions.height
+                )
+                for stored_point in self.stored_points
+            ]
+            # Draw circles for stored points.
+            self.background = self.map.draw_circles(
+                transformed_stored_points,
                 circle_radius,
                 constants.COLOR_COLLISION_CIRCLE,
-                constants.DRAW_MODE_ON_CURRENT,
+                constants.DRAW_MODE_ON_INITIAL,
             )
-
-            transformed_y = int(-mouse_pos_y + self.map_dimensions.height / 2)
-            self.stored_points.append((mouse_pos[0], transformed_y))
-            stored_points_list_text_width = helpers.get_text_dimensions(
-                str(self.stored_points), self.points_field.default_text_font
-            ).width
-
-            if (
-                len(self.stored_points) > self.max_stored_points
-                or stored_points_list_text_width > self.points_field.width
-            ):
-                self.stored_points = self.stored_points[1:]
-
-            stored_points_list_text_width = helpers.get_text_dimensions(
-                str(self.stored_points), self.points_field.default_text_font
-            ).width
-            if (
-                len(self.stored_points) > self.max_stored_points
-                or stored_points_list_text_width > self.points_field.width
-            ):
-                self.stored_points = self.stored_points[1:]
 
             new_text = types.Text(
                 str(self.stored_points),

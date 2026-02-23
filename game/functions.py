@@ -1,5 +1,15 @@
 import math
 import random
+from utils import types
+
+
+def get_function_type(level):
+    if level == "constant":
+        return types.FunctionType("polynomial", 0)
+    elif level == "linear":
+        return types.FunctionType("polynomial", 1)
+    elif level == "polynomial":
+        return types.FunctionType("polynomial", random.randint(2, 6))
 
 
 def Bernstein_basis_vector_function(degree, index):

@@ -199,11 +199,15 @@ class Map:
 
         return None
 
-    def draw_circle(self, coordinates, circle_radius, color, draw_mode):
-        shape = [
-            (coordinates[0] - circle_radius, coordinates[1] - circle_radius),
-            (coordinates[0] + circle_radius, coordinates[1] + circle_radius),
-        ]
+    def draw_circles(self, points, circle_radius, color, draw_mode):
+        """Draw circles over a map image.
+
+        Arguments:
+        points -- a list of coordinate tuples
+        circle_radius -- the radius of the circles
+        color -- the color of the circles
+        draw_mode -- whether they should be drawn over the initial or the current map image
+        """
 
         if draw_mode == constants.DRAW_MODE_ON_INITIAL:
             img = copy.deepcopy(self.initial_image)
@@ -211,16 +215,16 @@ class Map:
             img = self.current_image
 
         d = ImageDraw.Draw(img)
-        d.arc(shape, start=0, end=360, fill=color)
+
+        for point in points:
+            shape = [
+                (point[0] - circle_radius, point[1] - circle_radius),
+                (point[0] + circle_radius, point[1] + circle_radius),
+            ]
+
+            d.arc(shape, start=0, end=360, fill=color)
 
         self.current_image = copy.deepcopy(img)
-
-        # mode = img.mode
-        # size = img.size
-        # data = img.tobytes()
-
-        # Make a pygame surface from it
-        # img = pygame.image.fromstring(data, size, mode)
 
         return img
 

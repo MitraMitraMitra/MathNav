@@ -101,10 +101,13 @@ class Level(ui.Page):
             self.sublevel_indicator_field.update_text(
                 "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
             )
+            self.stored_points = []
+            self.points_field.show_placeholder()
             self.map = self._create_map(
                 self.map_dimensions.width, self.map_dimensions.height
             )
             self.initial_level_background = self.map.set_up_map()
+            self.background = self.initial_level_background
             return types.EventHandlingResult(self.location, True)
 
         else:

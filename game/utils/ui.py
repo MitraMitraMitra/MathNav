@@ -284,7 +284,7 @@ class Page:
             return types.PageTickResult(self.location, False)
 
     def update(self):
-        return types.PageTickResult(self.location, False)
+        return types.EventHandlingResult(self.location, True)
 
     def reload(self):
         pass
