@@ -12,6 +12,26 @@ def get_function_type(level):
         return types.FunctionType("polynomial", random.randint(2, 6))
 
 
+def polynomial_coeff2text(coefficients):
+    f_as_list = []
+    degree = len(coefficients) - 1
+    for power in range(degree, -1, -1):
+        coefficient = coefficients[degree - power]
+        if abs(coefficient) > 0.0001:
+            coefficient_term = bool(coefficient - 1) * str(coefficient)
+            power_term = bool(power) * ("x^" + str(power))
+            f_as_list.append(
+                coefficient_term
+                + bool(coefficient_term and power_term) * "*"
+                + power_term
+            )
+
+    f_as_text = "+".join(f_as_list)
+    f_as_text = f_as_text.replace("+-", "-")
+
+    return f_as_text
+
+
 def bernstein_leading_coeff(control_values, degree):
     n = degree
     return sum(
@@ -101,9 +121,9 @@ def get_function_for_level(function_type, map_size):
 
         else:
             degree = function_type.degree
-            max_input = int(0.95 * map_size[0])
-            lower_limit = int(-0.95 * map_size[1])
-            upper_limit = int(0.95 * map_size[1])
+            max_input = map_size[0]
+            lower_limit = int(-0.95 * map_size[1] / 2)
+            upper_limit = int(0.95 * map_size[1] / 2)
             return bernstein_polynomial_function(
                 degree, max_input, lower_limit, upper_limit
             )

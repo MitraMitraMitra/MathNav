@@ -6,7 +6,7 @@ from PIL import ImageDraw
 from ..level import Level
 import random
 import numpy as np
-from functions import get_function_type
+from functions import get_function_type, polynomial_coeff2text
 
 
 class Stage1Level(Level):
@@ -14,6 +14,7 @@ class Stage1Level(Level):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
         aspect_ratio = self.screen_width / self.screen_height
+        self.function_type = get_function_type(location.level)
 
         points_field_params = {
             "name": constants.POINTS_FIELD,
@@ -27,7 +28,9 @@ class Stage1Level(Level):
             "color": constants.GRAY_COLOR,
             "text": types.Text("", fonts.small_font, "red", "CENTER"),
             "placeholder_text": types.Text(
-                "click anywhere on the map to store points",
+                "click anywhere on the map to store points (you need "
+                + str(self.function_type.degree + 1)
+                + ")",
                 fonts.level_input_placeholder_font,
                 constants.POINTS_FIELD_PLACEHOLDER_BLUE_COLOR,
                 "CENTER",
@@ -146,8 +149,6 @@ class Stage1Level(Level):
             self.function_input_field,
         ]
 
-        self.function_type = get_function_type(location.level)
-
         super().__init__(
             screen,
             location,
@@ -155,7 +156,7 @@ class Stage1Level(Level):
             self.function_type,
         )
 
-    def level_passed(self, f):
+    def level_passed(self, coefficients, f):
         # Inform the user his answer is correct.
         new_text = types.Text(
             "CORRECT",
@@ -164,6 +165,16 @@ class Stage1Level(Level):
             "CENTER",
         )
         self.points_field.update_text(new_text)
+
+        function_text = polynomial_coeff2text(coefficients)
+        new_text = types.Text(
+            function_text,
+            fonts.small_font,
+            constants.BLACK_COLOR,
+            "CENTER",
+        )
+        self.function_input_field.update_text(new_text)
+
         self.set_up()
         pygame.display.update()
 
@@ -224,7 +235,7 @@ class Stage1Level(Level):
 
                 raise types.CollisionError(collision_point, self.map_dimensions.height)
             self.error_message_field.update_text(self.error_message_field.blank_text)
-            self.level_passed(f)
+            self.level_passed(coefficients, f)
 
         except types.InsufficientPointsStored as e:
             error_message = str(e)
@@ -235,6 +246,7 @@ class Stage1Level(Level):
                 self.error_message_field.text.text_alignment,
             )
             self.error_message_field.update_text(new_text)
+            self.function_input_field.show_placeholder()
             self.function_input_field.visible = False
             self.error_message_field.visible = True
 
@@ -273,6 +285,7 @@ class Stage1Level(Level):
                 )
 
             self.error_message_field.update_text(new_text)
+            self.function_input_field.show_placeholder()
             self.function_input_field.visible = False
             self.error_message_field.visible = True
 
