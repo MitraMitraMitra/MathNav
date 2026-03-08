@@ -228,7 +228,10 @@ class Map:
 
         return img
 
-    def set_up_map(self):
+    def set_up_map(self, function_type=None):
+
+        if function_type:
+            self.function_type = function_type
 
         self.f = get_function_for_level(self.function_type, self.map_size)
 
@@ -289,7 +292,6 @@ class Map:
             y_coordinate = int(self.map_size[1] / 2 - f(x_coordinate))
             if 0 < y_coordinate and y_coordinate < self.map_size[1]:
                 pixels[x_coordinate, y_coordinate] = self.trajectory_color
-
         self.current_image = copy.deepcopy(img)
 
         # mode = img.mode

@@ -6,7 +6,7 @@ from PIL import ImageDraw
 from ..level import Level
 import random
 import numpy as np
-from functions import get_function_type, polynomial_coeff2text
+from functions import polynomial_coeff2text
 
 
 class Stage1Level(Level):
@@ -14,7 +14,6 @@ class Stage1Level(Level):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
         aspect_ratio = self.screen_width / self.screen_height
-        self.function_type = get_function_type(location.level)
 
         points_field_params = {
             "name": constants.POINTS_FIELD,
@@ -28,9 +27,7 @@ class Stage1Level(Level):
             "color": constants.GRAY_COLOR,
             "text": types.Text("", fonts.small_font, "red", "CENTER"),
             "placeholder_text": types.Text(
-                "click anywhere on the map to store points (you need "
-                + str(self.function_type.degree + 1)
-                + ")",
+                "click anywhere on the map to store points (you need [VALUE-NOT-SET])",
                 fonts.level_input_placeholder_font,
                 constants.POINTS_FIELD_PLACEHOLDER_BLUE_COLOR,
                 "CENTER",
@@ -153,7 +150,12 @@ class Stage1Level(Level):
             screen,
             location,
             ui_elements,
-            self.function_type,
+        )
+
+        self.points_field.update_placeholder(
+            "click anywhere on the map to store points (you need "
+            + str(self.function_type.degree + 1)
+            + ")"
         )
 
     def level_passed(self, coefficients, f):

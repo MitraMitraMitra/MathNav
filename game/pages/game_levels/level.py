@@ -2,10 +2,11 @@ import pygame
 from utils import constants, helpers, fonts, types, ui
 import create_map
 import random
+import functions
 
 
 class Level(ui.Page):
-    def __init__(self, screen, location, ui_elements, function_type):
+    def __init__(self, screen, location, ui_elements):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
 
@@ -30,6 +31,14 @@ class Level(ui.Page):
         self.map_dimensions = types.Dimensions(
             self.screen_width, int(0.91 * self.screen_height)
         )
+
+        self.function_type = functions.get_function_type(location.level)
+        if self.function_type.degree is not None:
+            self.max_stored_points = self.function_type.degree + 1
+        else:
+            self.max_stored_points = 5
+        self.stored_points = []
+
         self.map = self._create_map(
             self.map_dimensions.width, self.map_dimensions.height
         )
@@ -46,11 +55,19 @@ class Level(ui.Page):
             self.higher_level_location,
         )
 
-        if function_type.degree is not None:
-            self.max_stored_points = self.function_type.degree + 1
+    def update_placeholder(self):
+        if self.function_type.function_type == "polynomial":
+            self.points_field.update_placeholder(
+                "click anywhere on the map to store points (you need "
+                + str(self.max_stored_points)
+                + ")"
+            )
         else:
-            self.max_stored_points = 5
-        self.stored_points = []
+            self.points_field.update_placeholder(
+                "click anywhere on the map to store points (max "
+                + str(self.max_stored_points)
+                + ")"
+            )
 
     def reload(self):
         """Reload the page data."""
@@ -58,6 +75,7 @@ class Level(ui.Page):
         self.initial_level_background = self.map.set_up_map()
         self.background = self.initial_level_background
         # Clear the points field.
+
         self.points_field.show_placeholder()
         self.stored_points = []
         # Clear all input fields.
@@ -101,7 +119,13 @@ class Level(ui.Page):
             self.sublevel_indicator_field.update_text(
                 "{}/{}".format(self.current_sublevel, self.number_of_sublevels)
             )
+            self.function_type = functions.get_function_type(self.location.level)
+            if self.function_type.degree is not None:
+                self.max_stored_points = self.function_type.degree + 1
+            else:
+                self.max_stored_points = 5
             self.stored_points = []
+            self.update_placeholder()
             self.points_field.show_placeholder()
             self.map = self._create_map(
                 self.map_dimensions.width, self.map_dimensions.height
