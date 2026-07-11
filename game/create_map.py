@@ -48,11 +48,14 @@ class Map:
 
                     # It would be more likely to find a valid triangle
                     # if this line would be
-                    # maximum_height = int(map_size[1] / 2 - f(left_corner[0] - ship_radius))
+                    # maximum_height = int(self.map_size[1] / 2 - f(left_corner[0] - ship_radius))
                     # but in this way, the distribution of generated triangles is skewed
                     # in a way that makes it more likely that the triangle tip will be
                     # close to the trajectory.
-                    maximum_height = int(self.map_size[1] / 2 - self.f(left_corner[0]))
+                    # maximum_height = int(self.map_size[1] / 2 - self.f(left_corner[0]))
+                    maximum_height = int(
+                        self.map_size[1] / 2 - self.f(left_corner[0] - self.ship_radius)
+                    )
                     if maximum_height > 0.01 * self.map_size[1]:
                         height = rdgr.randint(0, maximum_height)
                         triangle = Triangle(
@@ -81,11 +84,14 @@ class Map:
 
                     # It would be more likely to find a valid triangle
                     # if this line would be
-                    # maximum_height = int(map_size[1] / 2 + f(left_corner[0]) - ship_radius)
+                    # maximum_height = int(self.map_size[1] / 2 + f(left_corner[0]) - self.ship_radius)
                     # but in this way, the distribution of generated triangles is skewed
                     # in a way that makes it more likely that the triangle tip will be
                     # close to the trajectory.
-                    maximum_height = int(self.map_size[1] / 2 + self.f(left_corner[0]))
+                    maximum_height = int(
+                        self.map_size[1] / 2 + self.f(left_corner[0] - self.ship_radius)
+                    )
+                    # maximum_height = int(self.map_size[1] / 2 + self.f(left_corner[0]))
                     if maximum_height > 0.01 * self.map_size[1]:
                         height = rdgr.randint(0, maximum_height)
                         triangle = Triangle(
@@ -217,12 +223,22 @@ class Map:
         d = ImageDraw.Draw(img)
 
         for point in points:
-            shape = [
+            if circle_radius < 1:
+                raise ValueError(
+                    "YOU'RE TRYING TO DRAW A CRICLE OF NEGATIVE RADIUS (SEE CODE BELOW)!"
+                )
+            smaller_circle_radius = circle_radius - 1
+            shape_of_smaller_circle = [
+                (point[0] - smaller_circle_radius, point[1] - smaller_circle_radius),
+                (point[0] + smaller_circle_radius, point[1] + smaller_circle_radius),
+            ]
+            d.arc(shape_of_smaller_circle, start=0, end=360, fill=color)
+
+            shape_of_actual_circle = [
                 (point[0] - circle_radius, point[1] - circle_radius),
                 (point[0] + circle_radius, point[1] + circle_radius),
             ]
-
-            d.arc(shape, start=0, end=360, fill=color)
+            d.arc(shape_of_actual_circle, start=0, end=360, fill=color)
 
         self.current_image = copy.deepcopy(img)
 

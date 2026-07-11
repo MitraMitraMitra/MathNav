@@ -36,7 +36,7 @@ class Level(ui.Page):
         if self.function_type.degree is not None:
             self.max_stored_points = self.function_type.degree + 1
         else:
-            self.max_stored_points = 5
+            self.max_stored_points = 1
         self.stored_points = []
 
         self.map = self._create_map(

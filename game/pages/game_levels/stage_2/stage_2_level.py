@@ -6,7 +6,7 @@ from PIL import ImageDraw
 from ..level import Level
 
 
-class Stage1Level(Level):
+class Stage2Level(Level):
     def __init__(self, screen, location):
 
         self.screen_width, self.screen_height = screen.get_width(), screen.get_height()
@@ -196,11 +196,15 @@ class Stage1Level(Level):
             self.error_message_field.update_text(new_text)
             self.function_input_field.visible = False
             self.error_message_field.visible = True
+
         except types.CollisionError as e:
             error_message = str(e)
             circle_radius = self.map.ship_radius
-            self.background = self.map.draw_circle(
-                e.collision_point,
+            collision_point = helpers.transform_point_display2map_map2display(
+                e.collision_point, self.map_dimensions.height
+            )
+            self.background = self.map.draw_circles(
+                [e.collision_point],
                 circle_radius,
                 constants.COLOR_COLLISION_CIRCLE,
                 constants.DRAW_MODE_ON_CURRENT,
@@ -302,18 +306,17 @@ class Stage1Level(Level):
         else:
             return types.EventHandlingResult(self.location, False)
 
-    def handle_event_MOUSEBUTTONUP(self, event):
-        mouse_pos = pygame.mouse.get_pos()
-        mouse_pos_y = mouse_pos[1]
-        if mouse_pos_y < self.points_field.pos_y - self.points_field.border_width:
+    def handle_event_MOUSEBUTTONDOWN(self, event):
+        point_to_store = pygame.mouse.get_pos()
+        point_to_store_y = point_to_store[1]
+        if point_to_store_y < self.points_field.pos_y - self.points_field.border_width:
             circle_radius = self.map.ship_radius
-            self.background = self.map.draw_circle(
-                mouse_pos,
-                circle_radius,
-                constants.COLOR_COLLISION_CIRCLE,
-                constants.DRAW_MODE_ON_CURRENT,
+
+            point_to_store = helpers.transform_point_display2map_map2display(
+                point_to_store, self.map_dimensions.height
             )
-            self.stored_points.append(mouse_pos)
+
+            self.stored_points.append(point_to_store)
             stored_points_list_text_width = helpers.get_text_dimensions(
                 str(self.stored_points), self.points_field.default_text_font
             ).width
@@ -332,6 +335,19 @@ class Stage1Level(Level):
                 or stored_points_list_text_width > self.points_field.width
             ):
                 self.stored_points = self.stored_points[1:]
+            transformed_stored_points = [
+                helpers.transform_point_display2map_map2display(
+                    stored_point, self.map_dimensions.height
+                )
+                for stored_point in self.stored_points
+            ]
+            # Draw circles for stored points.
+            self.background = self.map.draw_circles(
+                transformed_stored_points,
+                circle_radius,
+                constants.POINT_SELECTION_CIRCLE_COLOR,
+                constants.DRAW_MODE_ON_INITIAL,
+            )
 
             new_text = types.Text(
                 str(self.stored_points),

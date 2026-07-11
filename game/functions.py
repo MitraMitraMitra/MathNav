@@ -8,6 +8,8 @@ def get_function_type(level):
         return types.FunctionType("polynomial", 0)
     elif level == "linear":
         return types.FunctionType("polynomial", 1)
+    elif level == "trigonometric":
+        return types.FunctionType("trigonometric", None)
     elif level == "polynomial":
         return types.FunctionType("polynomial", random.randint(2, 6))
 
