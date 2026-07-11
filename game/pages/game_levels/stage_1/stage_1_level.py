@@ -331,7 +331,7 @@ class Stage1Level(Level):
             self.background = self.map.draw_circles(
                 transformed_stored_points,
                 circle_radius,
-                constants.COLOR_COLLISION_CIRCLE,
+                constants.POINT_SELECTION_CIRCLE_COLOR,
                 constants.DRAW_MODE_ON_INITIAL,
             )
 
