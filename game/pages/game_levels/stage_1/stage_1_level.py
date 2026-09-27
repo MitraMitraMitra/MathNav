@@ -254,16 +254,10 @@ class Stage1Level(Level):
 
         except types.CollisionError as e:
             error_message = str(e)
-            circle_radius = self.map.ship_radius
             collision_point = helpers.transform_point_display2map_map2display(
                 e.collision_point, self.map_dimensions.height
             )
-            self.background = self.map.draw_circles(
-                [collision_point],
-                circle_radius,
-                constants.COLOR_COLLISION_CIRCLE,
-                constants.DRAW_MODE_ON_CURRENT,
-            )
+            self.draw_collision_circles([collision_point])
 
             # Check if the error message would fit in the error message field
             # with the current font.
@@ -297,7 +291,6 @@ class Stage1Level(Level):
         point_to_store = pygame.mouse.get_pos()
         point_to_store_y = point_to_store[1]
         if point_to_store_y < self.points_field.pos_y - self.points_field.border_width:
-            circle_radius = self.map.ship_radius
 
             point_to_store = helpers.transform_point_display2map_map2display(
                 point_to_store, self.map_dimensions.height
@@ -327,13 +320,8 @@ class Stage1Level(Level):
                 )
                 for stored_point in self.stored_points
             ]
-            # Draw circles for stored points.
-            self.background = self.map.draw_circles(
-                transformed_stored_points,
-                circle_radius,
-                constants.POINT_SELECTION_CIRCLE_COLOR,
-                constants.DRAW_MODE_ON_INITIAL,
-            )
+
+            self.draw_stored_circles(transformed_stored_points)
 
             new_text = types.Text(
                 str(self.stored_points),

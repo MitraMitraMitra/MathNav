@@ -13,6 +13,8 @@ class Map:
     def __init__(
         self,
         ship_radius,
+        collision_circle_radius,
+        stored_point_circle_radius,
         number_of_triangles,
         map_size,
         function_type,
@@ -25,6 +27,8 @@ class Map:
 
         self.number_of_triangles = number_of_triangles
         self.ship_radius = ship_radius
+        self.collision_circle_radius = collision_circle_radius
+        self.stored_point_circle_radius = stored_point_circle_radius
         self.function_type = function_type
         self.min_width = min_width
         self.max_width = max_width

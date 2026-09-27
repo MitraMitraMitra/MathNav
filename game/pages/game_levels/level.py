@@ -93,6 +93,8 @@ class Level(ui.Page):
     def _create_map(self, screen_width, screen_height):
         number_of_triangles = 250
         ship_radius = constants.SHIP_RADIUS
+        collision_circle_radius = constants.COLLISION_CIRCLE_RADIUS
+        stored_point_circle_radius = constants.STORED_POINT_CIRCLE_RADIUS
         min_width = 50
         max_width = 400
         color = self.map_obstacles_color
@@ -102,6 +104,8 @@ class Level(ui.Page):
         map_size = (screen_width, screen_height)
         map = create_map.Map(
             ship_radius,
+            collision_circle_radius,
+            stored_point_circle_radius,
             number_of_triangles,
             map_size,
             function_type,
@@ -180,3 +184,19 @@ class Level(ui.Page):
             return types.EventHandlingResult(self.location, True)
         else:
             return types.EventHandlingResult(self.location, False)
+
+    def draw_collision_circles(self, collision_points):
+        self.background = self.map.draw_circles(
+            collision_points,
+            self.map.collision_circle_radius,
+            constants.COLOR_COLLISION_CIRCLE,
+            constants.DRAW_MODE_ON_CURRENT,
+        )
+
+    def draw_stored_circles(self, stored_points):
+        self.background = self.map.draw_circles(
+            stored_points,
+            self.map.stored_point_circle_radius,
+            constants.POINT_SELECTION_CIRCLE_COLOR,
+            constants.DRAW_MODE_ON_INITIAL,
+        )
