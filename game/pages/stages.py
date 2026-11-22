@@ -21,7 +21,11 @@ class StagesPage(ui.Page):
             )
             pos_x = 0
             pos_y = (stage_number - 1) * stage_number_fraction
-            name = constants.GENERATED + "_" + stage_button_text.text.upper()
+            name = (
+                constants.GENERATED
+                + "_"
+                + stage_button_text.text.replace(" ", "_").upper()
+            )
             stage_button = ui.Button(
                 name,
                 screen,
