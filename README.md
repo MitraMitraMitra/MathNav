@@ -13,3 +13,7 @@ Same as Stage 2, with the addition that, after the user writes a function that s
 
 IT IS A WORK IN PROGRESS, FUNCTIONALITY NOT FULLY IMPLEMENTED.
 Entry point is game/main.py
+
+
+
+![MathNav Main Menu](assets/images/main_menu.png)
